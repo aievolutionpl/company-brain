@@ -1,0 +1,607 @@
+{
+  "type": "object",
+  "properties": {
+    "meta": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,80}$"
+        },
+        "locale": {
+          "enum": [
+            "pl",
+            "en"
+          ]
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "status": {
+          "enum": [
+            "DRAFT",
+            "ACTIVE",
+            "ARCHIVED"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "version",
+        "slug",
+        "locale",
+        "updated_at",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "type": {
+            "enum": [
+              "OWNER",
+              "OFFICIAL_WEBSITE",
+              "OFFICIAL_SOCIAL",
+              "OFFICIAL_LISTING",
+              "COMPANY_DOCUMENT",
+              "USER_REFERENCE",
+              "REVIEW_PLATFORM",
+              "INDUSTRY_SOURCE",
+              "COMPETITOR_WEBSITE",
+              "OTHER_PUBLIC",
+              "DEMO"
+            ]
+          },
+          "locator": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date"
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "locator",
+          "checked_at"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 1000
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "value": {},
+          "status": {
+            "enum": [
+              "CONFIRMED",
+              "TO_CONFIRM",
+              "MISSING"
+            ]
+          },
+          "source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            },
+            "uniqueItems": true
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ttl_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 3650
+          },
+          "approved_claim": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "category",
+          "value",
+          "status",
+          "source_ids",
+          "verified_at"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 1000
+    },
+    "brand": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "APPROVED",
+            "OBSERVED",
+            "PROPOSED"
+          ]
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "uniqueItems": true
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "positioning": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "palette": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "role": {
+                "enum": [
+                  "background",
+                  "surface",
+                  "text",
+                  "primary",
+                  "secondary",
+                  "accent",
+                  "other"
+                ]
+              },
+              "hex": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "status": {
+                "enum": [
+                  "APPROVED",
+                  "OBSERVED",
+                  "PROPOSED"
+                ]
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "name",
+              "role",
+              "hex"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 12
+        },
+        "typography": {
+          "type": "object",
+          "properties": {
+            "headline": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            },
+            "headline_sample": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            },
+            "body_sample": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "fallback": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            }
+          },
+          "required": [
+            "headline",
+            "body",
+            "headline_sample",
+            "body_sample",
+            "fallback"
+          ],
+          "additionalProperties": false
+        },
+        "tone": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "maxItems": 8
+        },
+        "ctas": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "maxItems": 6
+        },
+        "do": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "maxItems": 100
+        },
+        "dont": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "maxItems": 100
+        },
+        "photo_direction": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "motion_direction": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "logo_rules": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "kind": {
+                "enum": [
+                  "LOGO",
+                  "PHOTO",
+                  "ILLUSTRATIVE",
+                  "REFERENCE"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180
+                },
+                "uniqueItems": true
+              },
+              "permission": {
+                "enum": [
+                  "APPROVED",
+                  "REFERENCE_ONLY"
+                ]
+              },
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              }
+            },
+            "required": [
+              "id",
+              "path",
+              "kind",
+              "label",
+              "source_ids",
+              "permission"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 40
+        },
+        "applications": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "asset_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "channel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              }
+            },
+            "required": [
+              "title",
+              "description"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 6
+        }
+      },
+      "required": [
+        "status",
+        "source_ids",
+        "name",
+        "tagline",
+        "positioning",
+        "palette",
+        "typography",
+        "tone",
+        "ctas",
+        "do",
+        "dont",
+        "photo_direction",
+        "motion_direction",
+        "logo_rules",
+        "assets",
+        "applications"
+      ],
+      "additionalProperties": false
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fact_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            },
+            "uniqueItems": true
+          },
+          "resolved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "fact_id",
+          "description",
+          "source_ids",
+          "resolved"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 100
+    },
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000
+      },
+      "maxItems": 100
+    },
+    "opportunities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "impact": {
+            "enum": [
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ]
+          },
+          "effort": {
+            "enum": [
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ]
+          },
+          "confidence": {
+            "enum": [
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ]
+          },
+          "next_step": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "title",
+          "why",
+          "impact",
+          "effort",
+          "confidence",
+          "next_step"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 100
+    },
+    "agent_rules": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000
+      },
+      "maxItems": 100
+    },
+    "changelog": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000
+      },
+      "maxItems": 100
+    }
+  },
+  "required": [
+    "meta",
+    "sources",
+    "facts",
+    "brand",
+    "conflicts",
+    "open_questions",
+    "opportunities",
+    "agent_rules",
+    "changelog"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Company Brain Builder 2.0"
+}

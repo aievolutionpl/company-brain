@@ -1,0 +1,143 @@
+{
+  "meta": {
+    "version": "2.0.0",
+    "slug": "studio-north-demo",
+    "locale": "en",
+    "updated_at": "2026-12-04",
+    "status": "DRAFT",
+    "notes": "Fictional example. Not a real business."
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "name": "Synthetic demonstration brief",
+      "type": "DEMO",
+      "locator": "examples/demo.json",
+      "checked_at": "2026-12-04"
+    }
+  ],
+  "facts": [
+    {
+      "id": "F01",
+      "label": "Demo service",
+      "category": "offer",
+      "value": "Fictional identity design",
+      "status": "TO_CONFIRM",
+      "source_ids": [
+        "S01"
+      ],
+      "verified_at": "2026-12-04"
+    },
+    {
+      "id": "F02",
+      "label": "Pricing",
+      "category": "offer",
+      "value": null,
+      "status": "MISSING",
+      "source_ids": [],
+      "verified_at": null
+    }
+  ],
+  "brand": {
+    "status": "PROPOSED",
+    "source_ids": [
+      "S01"
+    ],
+    "name": "Studio North",
+    "tagline": "Quiet design. Clear direction.",
+    "positioning": "A fictional design studio for small businesses that need a calm, consistent identity across web, print and social.",
+    "palette": [
+      {
+        "name": "Ink",
+        "role": "text",
+        "hex": "#18232D"
+      },
+      {
+        "name": "Oat",
+        "role": "background",
+        "hex": "#F5F1E8"
+      },
+      {
+        "name": "Forest",
+        "role": "primary",
+        "hex": "#29594F"
+      },
+      {
+        "name": "Clay",
+        "role": "accent",
+        "hex": "#C77C59"
+      },
+      {
+        "name": "Paper",
+        "role": "surface",
+        "hex": "#FFFFFF"
+      }
+    ],
+    "typography": {
+      "headline": "Editorial serif (proposed)",
+      "body": "Humanist sans (proposed)",
+      "headline_sample": "Design that feels like you.",
+      "body_sample": "Clear layouts, considered details and a consistent brand across every touchpoint.",
+      "fallback": "DejaVu Sans"
+    },
+    "tone": [
+      "Clear",
+      "Warm",
+      "Considered",
+      "Practical"
+    ],
+    "ctas": [
+      "Explore the work",
+      "Start a conversation",
+      "See the approach"
+    ],
+    "do": [
+      "Use whitespace and a restrained palette.",
+      "Lead with the customer problem."
+    ],
+    "dont": [
+      "Invent projects or reviews.",
+      "Use noisy gradients."
+    ],
+    "photo_direction": "Natural light, textured materials and editorial compositions.",
+    "motion_direction": "Subtle fades, gentle transitions and readable typography.",
+    "logo_rules": "No logo approved; use a simple brand name heading.",
+    "assets": [],
+    "applications": [
+      {
+        "title": "Editorial website",
+        "description": "Calm hierarchy with clear navigation."
+      },
+      {
+        "title": "Social campaign",
+        "description": "Consistent educational content cards."
+      },
+      {
+        "title": "Client proposal",
+        "description": "A readable, considered document layout."
+      }
+    ]
+  },
+  "conflicts": [],
+  "open_questions": [
+    "Which design assets are approved?",
+    "Which offer should lead the website?"
+  ],
+  "opportunities": [
+    {
+      "title": "Create a reusable design system",
+      "why": "Consistent layouts across touchpoints.",
+      "impact": "HIGH",
+      "effort": "MEDIUM",
+      "confidence": "MEDIUM",
+      "next_step": "Approve visual direction."
+    }
+  ],
+  "agent_rules": [
+    "Do not use the fictional example as real business evidence.",
+    "Confirm current information before publication."
+  ],
+  "changelog": [
+    "Initial fictional demo."
+  ]
+}

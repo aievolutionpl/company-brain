@@ -1,0 +1,59 @@
+import copy
+import json
+import tempfile
+import unittest
+from datetime import date
+from pathlib import Path
+from PIL import Image
+from company_brain_builder.cli import validate, audit, build, load
+from company_brain_builder.render import contrast, wrap
+
+ROOT=Path(__file__).resolve().parents[1]
+DEMO=ROOT/'examples/demo.json'
+TODAY=date(2026,12,4)
+
+class BrainTests(unittest.TestCase):
+    def setUp(self):self.d=load(DEMO)
+    def test_valid(self):self.assertEqual(validate(self.d,DEMO.parent,TODAY),[])
+    def test_missing_nonnull(self):
+        self.d['facts'][1]['value']='invented';self.assertTrue(validate(self.d,DEMO.parent,TODAY))
+    def test_unknown_source(self):
+        self.d['facts'][0]['source_ids']=['unknown'];self.assertTrue(validate(self.d,DEMO.parent,TODAY))
+    def test_claim_requires_confirmation(self):
+        self.d['facts'][0]['approved_claim']=True;self.assertTrue(validate(self.d,DEMO.parent,TODAY))
+    def test_claim_freshness_conflict(self):
+        f=self.d['facts'][0];f.update(status='CONFIRMED',approved_claim=True,verified_at='2026-11-01',ttl_days=7)
+        self.assertEqual(audit(self.d,TODAY)['allowed_claim_ids'],[])
+        f['verified_at']='2026-12-04';self.assertEqual(audit(self.d,TODAY)['allowed_claim_ids'],['F01'])
+        self.d['conflicts']=[{'fact_id':'F01','source_ids':['S01'],'description':'conflict','resolved':False}]
+        self.assertEqual(audit(self.d,TODAY)['allowed_claim_ids'],[])
+    def test_future_date(self):
+        self.d['facts'][0]['verified_at']='2027-01-01';self.assertTrue(validate(self.d,DEMO.parent,TODAY))
+    def test_asset_traversal(self):
+        self.d['brand']['assets']=[{'id':'A01','path':'../outside.png','kind':'LOGO','label':'Test','source_ids':['S01'],'permission':'APPROVED'}]
+        self.assertTrue(any('outside' in x for x in validate(self.d,DEMO.parent,TODAY)))
+    def test_approval_source(self):
+        self.d['brand']['status']='APPROVED';self.d['sources'][0]['type']='USER_REFERENCE'
+        self.assertTrue(any('APPROVED brand' in x for x in validate(self.d,DEMO.parent,TODAY)))
+    def test_build_pack(self):
+        with tempfile.TemporaryDirectory() as td:
+            out=Path(td)/'out';build(self.d,DEMO.parent,out)
+            self.assertEqual(len(list(out.iterdir())),9)
+            with Image.open(out/'brand_guidelines.png') as im:self.assertEqual(im.size,(1600,2000))
+            self.assertEqual(validate(load(out/'company_brain.json'),out),[])
+            self.assertIn('None. Do not invent', (out/'AGENT_CONTEXT.md').read_text())
+            self.d['meta']['slug']='different-client'
+            with self.assertRaises(ValueError):build(self.d,DEMO.parent,out,True)
+    def test_portable_asset(self):
+        with tempfile.TemporaryDirectory() as td:
+            base=Path(td);Image.new('RGB',(100,80),'red').save(base/'asset.png')
+            self.d['brand']['assets']=[{'id':'A01','path':'asset.png','kind':'ILLUSTRATIVE','label':'Demo image','source_ids':['S01'],'permission':'APPROVED'}]
+            self.d['brand']['applications'][0]['asset_id']='A01'
+            self.assertEqual(validate(self.d,base,TODAY),[])
+            out=base/'out';build(self.d,base,out,True);self.assertEqual(validate(load(out/'company_brain.json'),out),[])
+            self.assertIn('data:image/png;base64,',(out/'brand_guidelines.svg').read_text())
+    def test_contrast_and_wrap(self):
+        self.assertAlmostEqual(contrast('#FFFFFF','#000000'),21)
+        self.assertGreater(len(wrap('a'*300,100,20)),1)
+
+if __name__=='__main__':unittest.main()

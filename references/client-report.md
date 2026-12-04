@@ -1,0 +1,3 @@
+# Client-facing report
+
+Use the structured pack as the single source. Explain company, offer, audience, positioning, brand DNA, digital presence, competition, acquisition, SEO, funnel, opportunities, 30/60/90-day roadmap, unresolved data and verification. Use only relevant sections, 1 idea per page, clean typography, approved visuals, no fake metrics. Present observed and proposed directions as such. Do not expose private agent rules, access details or internal questions unnecessarily. Export via the host's document/PDF capability if requested and inspect every page after rendering. The CLI provides Markdown, SVG, PNG and JSON; it does not render this optional multi-page PDF.
