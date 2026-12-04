@@ -23,4 +23,4 @@ Hardening and audit pass. No changes to the JSON data contract; v2/v3 brains sta
 - Version strings aligned (package, CLI user agent, SKILL.md were 2.0.0/3.0.0).
 - `Pillow>=10.1` (the renderer uses `ImageFont.load_default(size=...)`, added in 10.1).
 - CI on Python 3.10 and 3.13 with `ruff`; `validate` on the demo.
-- 14 new regression tests, including a check that both schema copies stay identical.
+- 16 new regression tests, including a check that both schema copies stay identical.

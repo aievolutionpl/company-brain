@@ -211,21 +211,24 @@ def public_host(host):
 
 def bounded_decompress(data, encoding, limit):
     """Inflate gzip/deflate bodies without allowing decompression bombs."""
-    if encoding == 'gzip':
-        d = zlib.decompressobj(16 + zlib.MAX_WBITS)
-    elif encoding == 'deflate':
-        d = zlib.decompressobj()
-    else:
+    if encoding not in ('gzip', 'deflate'):
         return data
-    try:
-        out = d.decompress(data, limit + 1)
-    except zlib.error:
-        if encoding != 'deflate':
-            raise ValueError('corrupt compressed response') from None
-        d = zlib.decompressobj(-zlib.MAX_WBITS)  # raw deflate sent by some servers
-        out = d.decompress(data, limit + 1)
-    if len(out) > limit or d.unconsumed_tail:
-        raise ValueError(f'decompressed response larger than {limit} bytes')
+    wbits = 16 + zlib.MAX_WBITS if encoding == 'gzip' else zlib.MAX_WBITS
+    out, rest = b'', data
+    while rest:  # gzip allows several concatenated members; the size limit is cumulative
+        d = zlib.decompressobj(wbits)
+        try:
+            out += d.decompress(rest, limit + 1 - len(out))
+        except zlib.error:
+            if encoding != 'deflate' or out:
+                raise ValueError('corrupt compressed response') from None
+            wbits = -zlib.MAX_WBITS  # raw deflate sent by some servers
+            continue
+        if len(out) > limit or d.unconsumed_tail:
+            raise ValueError(f'decompressed response larger than {limit} bytes')
+        rest = d.unused_data if encoding == 'gzip' else b''
+        if not d.eof:
+            break
     return out
 
 

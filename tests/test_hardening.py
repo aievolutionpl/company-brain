@@ -72,6 +72,18 @@ class NetworkSafety(unittest.TestCase):
             bounded_decompress(bomb, 'gzip', 1_000_000)
         self.assertEqual(bounded_decompress(gzip.compress(b'hello'), 'gzip', 100), b'hello')
 
+    def test_multi_member_gzip(self):
+        two = gzip.compress(b'aa') + gzip.compress(b'bb')
+        self.assertEqual(bounded_decompress(two, 'gzip', 100), b'aabb')
+        with self.assertRaises(ValueError):  # limit applies to the combined output
+            bounded_decompress(gzip.compress(b'x' * 60) * 2, 'gzip', 100)
+
+    def test_deflate_variants(self):
+        import zlib
+        raw = zlib.compressobj(wbits=-zlib.MAX_WBITS)
+        self.assertEqual(bounded_decompress(raw.compress(b'raw') + raw.flush(), 'deflate', 100), b'raw')
+        self.assertEqual(bounded_decompress(zlib.compress(b'zl'), 'deflate', 100), b'zl')
+
     def test_gzip_page_is_read(self):
         routes = {'https://a.test/robots.txt': Resp('', b'', 'text/plain'),
                   'https://a.test/': Resp('https://a.test/', gzip.compress(b'<title>Gz</title><h1>Hi</h1>'), 'text/html', 'gzip')}
