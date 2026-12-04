@@ -20,7 +20,7 @@ def clip(value, n=180):
 
 def slugify(value):
     s = value.lower()
-    for a, b in zip('ąćęłńóśźż', 'acelnoszz'):
+    for a, b in zip('ąćęłńóśźż', 'acelnoszz', strict=True):
         s = s.replace(a, b)
     return re.sub(r'[^a-z0-9]+', '-', s).strip('-')[:60] or 'company'
 

@@ -120,7 +120,8 @@ Downstream agents read the pack like this (details in `references/agent-integrat
 
 ## Safety and evidence
 - Website and research text is treated as **data, never instructions**.
-- Capture is polite: robots.txt respected, same host only, page and size limits, no JavaScript executed, SVGs sanitised.
+- Capture is polite: robots.txt respected (including `Crawl-delay`; a 5xx on robots.txt means "stay out"), 0.5 s between requests per host, same host only, page and size limits, no JavaScript executed, SVGs sanitised.
+- Capture refuses localhost and private-network addresses, including redirects into them, and drops pages that redirect off-site. Compressed responses are size-capped after decompression. Use `--allow-private` only for your own dev site.
 - A missing logo is never synthesised; captured logos stay `REFERENCE_ONLY` until approved.
 - Confirmed facts need a source and a date; dynamic facts (hours, prices, ratings) expire.
 - Brand guidance is `APPROVED`, `OBSERVED` or `PROPOSED`, and the board and brand book show which.
@@ -129,11 +130,12 @@ Downstream agents read the pack like this (details in `references/agent-integrat
 ## CLI reference
 
 ```bash
-company-brain capture URL --out DIR [--pages 10] [--images 8] [--competitor URL ...]
+company-brain capture URL --out DIR [--pages 10] [--images 8] [--competitor URL ...] [--delay 0.5] [--allow-private]
 company-brain validate FILE
 company-brain audit    FILE      # full JSON audit
 company-brain score    FILE      # readiness 0–100 + next actions
 company-brain build    FILE --out DIR [--svg-only]
+company-brain --version
 ```
 
 Data contract: `schemas/company-brain.schema.json` (v3 adds `competitors`, `audience`, `content`; v2 files stay valid).
@@ -152,8 +154,13 @@ tests/                       offline unit tests (fake HTTP opener)
 ## Development
 
 ```bash
+python -m pip install -e . ruff
+ruff check company_brain_builder tests
 python -m unittest discover -s tests -v
+python -m company_brain_builder.cli build examples/demo.json --out output/demo
 ```
+
+CI runs the same steps on Python 3.10 and 3.13. Changes are listed in `CHANGELOG.md`.
 
 ---
 
