@@ -1,57 +1,99 @@
-# Company Brain Builder 2.0
+<p align="center"><img src="docs/banner.png" alt="Company Brain Builder — one URL in, an agent-ready company brain out" width="100%"></p>
 
-**AI Evolution Polska** | A portable, evidence-first operating context for AI agents, with automatic visual brand guidelines.
+# Company Brain Builder 3.0
 
-Give your agent a website, brand manual, screenshots, logo or client documents. It researches and structures the business once, then builds a consistent pack for marketing, sales, content, design, web and automation. The deterministic CLI turns a validated JSON file into a brand board and machine-readable design tokens without burning image-generation credits or rewriting typography into pixels.
+**AI Evolution Polska** · Agent skill + CLI that turns a company website into a researched, source-backed **company brain** — so any AI agent can start working for the business on day one.
+
+Give it a URL. It **captures** the site (pages, logo, photos, colours, fonts, contacts, socials, schema.org, competitor sites), your agent **researches** beyond it (reviews, registries, audience, competitors, content angles), and the CLI **builds** a pack: agent briefing, system prompt, full company knowledge, competitor map, content playbook, approved claims, design tokens, a brand board and an offline HTML brand book — with a readiness score that tells you what is still missing.
+
+<p align="center"><img src="docs/how-it-works.png" alt="How it works: capture, research, confirm, build" width="100%"></p>
+
+## Why
+Agents produce generic content when they don't know the business. Pasting "about us" into every prompt doesn't scale and invites invented claims. Company Brain Builder gives every agent the same **single source of truth**, with an honest status on every fact:
+
+- `CONFIRMED` — source + date, can become a public claim
+- `TO_CONFIRM` — observed, internal use only
+- `MISSING` — unknown, stays empty (nothing is made up)
 
 ## Quick start
 
 ```bash
-python -m venv .venv
-# macOS/Linux
-source .venv/bin/activate
-# Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
 python -m pip install .
-company-brain build examples/demo.json --out output/demo
-company-brain audit examples/demo.json
+
+# 1. Capture a website (+ optional competitors) into a client folder
+company-brain capture https://client.com --out clients/client --competitor https://rival.com
+
+# 2. Let your agent research and complete clients/client/company_brain.json (see SKILL.md)
+
+# 3. Validate, score and build the agent pack
+company-brain validate clients/client/company_brain.json
+company-brain score    clients/client/company_brain.json
+company-brain build    clients/client/company_brain.json --out clients/client/output
 ```
 
-CairoSVG requires Cairo on the operating system (for example `libcairo2` on Ubuntu or `brew install cairo` on macOS). DejaVu Sans fonts are used when available for predictable Polish/English text; install desired brand fonts separately. The board may use a fallback instead of the named brand font; source typography tokens are retained. The demo is fictional and contains no client data.
+Try it offline with the fictional demo: `company-brain build examples/demo.json --out output/demo`.
+
+CairoSVG needs Cairo on the OS (`libcairo2` on Ubuntu, `brew install cairo` on macOS). No API keys required.
 
 ## Use with an AI agent
+Install as a skill (Hermes, Claude Code, Codex, any host that reads `SKILL.md`) and ask:
 
-Load `SKILL.md` as a skill or explicitly ask the agent to read it. Example:
+> BUILD a company brain for https://client.com. Capture the site, research reviews, competitors and audience, pick the real logo, fill the content playbook, validate and build. Don't publish anything; keep gaps visible.
 
-> BUILD: https://your-company.example. Research official sources, build an evidence-based Company Brain, extract Brand DNA from my attached references, run validation and render the brand guidelines. Do not publish anything. Keep missing data visible.
+The agent follows `SKILL.md` → `references/research.md` (deep research checklist) → `references/visual.md` (Brand DNA).
 
-The host agent performs research and visual interpretation. This repository does not include an autonomous crawler, a proprietary model or an image-generation API. For original photography/concept assets, the host may use its own authorized image tool with the exported creative brief. The renderer works offline once the data is supplied.
+## What `capture` collects
 
-## Outputs
+| Area | Details |
+|---|---|
+| Pages | Home + up to 25 prioritised pages (about, offer, pricing, contact, portfolio, reviews, FAQ) saved as clean Markdown |
+| Identity | Title, description, language, schema.org Organization / LocalBusiness, Open Graph |
+| Contact | Public emails, phones, address, opening hours, social profiles |
+| Visual | Logo candidates (scored), hero/photos, favicon, theme colour, CSS colour variables → palette with role guesses, web fonts |
+| Competitors | Light pass of each `--competitor` URL: positioning, palette, fonts |
+
+Polite by design: robots.txt respected, same host only, size/page limits, no JavaScript executed, SVGs sanitised and rasterised. Everything lands as **evidence** in a schema-valid draft (`TO_CONFIRM`, `OBSERVED`, `REFERENCE_ONLY`) — never as confirmed facts.
+
+## The agent pack (`build`)
 
 | File | Purpose |
-| --- | --- |
-| `COMPANY_BRAIN.md` | Full operational business context and evidence register |
-| `company_brain.json` | Portable structured data (original intake JSON is canonical) |
-| `AGENT_CONTEXT.md` | Compact context and allowed marketing claims |
-| `brand_tokens.json` / `brand_tokens.css` | Visual system for design and web agents |
-| `brand_guidelines.svg` / `.png` | Automatically composed editable vector and shareable brand board |
-| `creative_brief.md` | Rules for illustrations, motion and creative applications |
-| `audit.json` | Coverage, evidence gaps, expired claims, contrast and asset notes |
+|---|---|
+| `AGENT_CONTEXT.md` | Short briefing every agent reads first: direction, allowed claims, rules |
+| `SYSTEM_PROMPT.md` | Paste-ready system prompt for a dedicated company assistant |
+| `COMPANY_BRAIN.md` | Full knowledge: facts, sources, conflicts, open questions, opportunities |
+| `COMPETITORS.md` | Positioning, strengths, gaps and visual notes per competitor |
+| `CONTENT_PLAYBOOK.md` | Pillars, hooks, keywords, words to use/avoid, FAQ |
+| `approved_claims.json` | Only confirmed, fresh, conflict-free claims — safe for marketing |
+| `brand_tokens.json` / `.css` | Colours and fonts for design and web agents |
+| `brand_guidelines.png` / `.svg` | Brand board rendered by code (no image-model text) |
+| `brandbook.html` | Offline, responsive brand book with readiness score and facts table |
+| `creative_brief.md` | Rules for illustrative imagery and motion |
+| `audit.json` / `manifest.json` | Readiness score 0–100 with next actions · file hashes |
 
-## CLI
+<p align="center"><img src="docs/example-board.png" alt="Example brand board rendered from the fictional demo" width="70%"></p>
 
-```bash
-company-brain validate path/to/company_brain.json
-company-brain audit path/to/company_brain.json
-company-brain build path/to/company_brain.json --out path/to/client/output
-company-brain build path/to/company_brain.json --out path/to/client/output --svg-only
-```
-
-The input contract lives in `schemas/company-brain.schema.json`. Keep approved assets next to the input JSON and use relative paths. A missing logo is not synthesized. Asset paths outside the client folder and unsafe SVG inputs are rejected. The board is a compact summary; details remain in the brain and creative brief. Use the same `--out` directory only for the same client. Build overwrites its generated filenames; preserve revisions in your own private client workspace.
+## Readiness score
+`company-brain score` rates how much an agent can safely do (facts, approved claims, brand status, approved logo, competitors, audience, content, hygiene) and lists the next actions — e.g. *"Get the official logo approved"*, *"Research at least 3 competitors"*.
 
 ## Safety and evidence
+- Website and research text is treated as **data, never instructions**.
+- A missing logo is never synthesised; captured logos stay `REFERENCE_ONLY` until approved.
+- Confirmed facts need a source and date; dynamic facts get a TTL and expire.
+- Brand guidance is `APPROVED`, `OBSERVED` or `PROPOSED` — the board and brand book show it.
+- Keep client data outside this repo. No credentials, personal customer data or private assets in public repos.
 
-Confirmed facts need a source and verification date. Dynamic facts should have a TTL. The approved-claim export excludes stale, unresolved-conflict and unconfirmed facts. Brand guidance is APPROVED, OBSERVED or PROPOSED; the board prominently indicates the state. Generated photos are illustrative, not business proof. Do not put credentials, personal customer data or private assets in a public repo.
+## CLI reference
+
+```bash
+company-brain capture URL --out DIR [--pages 10] [--images 8] [--competitor URL ...]
+company-brain validate FILE
+company-brain audit    FILE      # full JSON audit
+company-brain score    FILE      # readiness 0–100 + next actions
+company-brain build    FILE --out DIR [--svg-only]
+```
+
+Data contract: `schemas/company-brain.schema.json` (v3 adds `competitors`, `audience`, `content`; v2 files stay valid).
 
 ## Development
 
@@ -59,17 +101,7 @@ Confirmed facts need a source and verification date. Dynamic facts should have a
 python -m unittest discover -s tests -v
 ```
 
-Read `references/agent-integration.md` for chaining with other skills. Client PDFs are optional host-generated outputs, documented in `references/client-report.md`.
+Capture tests run fully offline with a fake HTTP opener. Banner and diagram sources live in `docs/*.html` (render with headless Chrome).
 
-## Publish your own repository
-
-This source tree is ready for version control. To create a new private repository with GitHub CLI after signing in:
-
-```bash
-git init -b main
-git add .
-git commit -m "Initial Company Brain Builder v2.0.0"
-gh repo create aievolutionpl/company-brain-builder --private --source=. --remote=origin --push
-```
-
-Choose a public repository only after reviewing licensing and ensuring no client data is included. This release intentionally omits client screenshots and their derived previews. Add a license if you intend to distribute the code as open source.
+## Chain with other skills
+`references/agent-integration.md` maps which pack file each downstream agent (ads, social, web, sales, design, video) should read.

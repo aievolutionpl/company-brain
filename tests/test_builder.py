@@ -38,7 +38,7 @@ class BrainTests(unittest.TestCase):
     def test_build_pack(self):
         with tempfile.TemporaryDirectory() as td:
             out=Path(td)/'out';build(self.d,DEMO.parent,out)
-            self.assertEqual(len(list(out.iterdir())),9)
+            self.assertEqual(len(list(out.iterdir())),15)
             with Image.open(out/'brand_guidelines.png') as im:self.assertEqual(im.size,(1600,2000))
             self.assertEqual(validate(load(out/'company_brain.json'),out),[])
             self.assertIn('None. Do not invent', (out/'AGENT_CONTEXT.md').read_text())

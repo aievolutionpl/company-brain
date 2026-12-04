@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "2.0.0",
+    "version": "3.0.0",
     "slug": "studio-north-demo",
     "locale": "en",
     "updated_at": "2026-12-04",
@@ -30,6 +30,38 @@
     },
     {
       "id": "F02",
+      "label": "Pricing",
+      "category": "offer",
+      "value": null,
+      "status": "MISSING",
+      "source_ids": [],
+      "verified_at": null
+    },
+    {
+      "id": "F03",
+      "label": "Service area",
+      "category": "operations",
+      "value": "Northern city districts, on-site visits by appointment",
+      "status": "TO_CONFIRM",
+      "source_ids": [
+        "S01"
+      ],
+      "verified_at": null,
+      "ttl_days": 180
+    },
+    {
+      "id": "F04",
+      "label": "Ideal customer",
+      "category": "audience",
+      "value": "Owners of 60–150 m² apartments planning a full renovation",
+      "status": "TO_CONFIRM",
+      "source_ids": [
+        "S01"
+      ],
+      "verified_at": null
+    },
+    {
+      "id": "F05",
       "label": "Pricing",
       "category": "offer",
       "value": null,
@@ -138,6 +170,138 @@
     "Confirm current information before publication."
   ],
   "changelog": [
-    "Initial fictional demo."
-  ]
+    "Initial fictional demo.",
+    "2026-12-04: v3 demo adds competitors, audience and content playbook."
+  ],
+  "competitors": [
+    {
+      "name": "Atelier Fjord (fictional)",
+      "url": "https://example.com/fjord",
+      "positioning": "Luxury turnkey interiors with in-house carpentry.",
+      "strengths": [
+        "Strong portfolio photography",
+        "Clear 3-step process page"
+      ],
+      "weaknesses": [
+        "No pricing guidance",
+        "Slow mobile site"
+      ],
+      "visual_notes": "Black/white, large serif headlines, full-bleed photos.",
+      "threat": "HIGH",
+      "source_ids": [
+        "S01"
+      ]
+    },
+    {
+      "name": "Room & Co (fictional)",
+      "url": "https://example.com/roomco",
+      "positioning": "Affordable online interior design packages.",
+      "strengths": [
+        "Fixed-price packages",
+        "Fast booking"
+      ],
+      "weaknesses": [
+        "Generic visuals",
+        "Little local proof"
+      ],
+      "visual_notes": "Pastel palette, rounded sans, stock imagery.",
+      "threat": "MEDIUM",
+      "source_ids": [
+        "S01"
+      ]
+    }
+  ],
+  "audience": [
+    {
+      "name": "Renovating homeowners",
+      "description": "Couples renovating their first owned apartment who want a calm, finished result without managing contractors.",
+      "pains": [
+        "Fear of budget overrun",
+        "No time to coordinate trades"
+      ],
+      "desires": [
+        "A home that feels finished",
+        "One accountable partner"
+      ],
+      "objections": [
+        "Designers are only for the rich"
+      ],
+      "channels": [
+        "Instagram",
+        "Google search",
+        "Referrals"
+      ],
+      "status": "PROPOSED",
+      "source_ids": [
+        "S01"
+      ]
+    }
+  ],
+  "content": {
+    "pillars": [
+      {
+        "name": "Before / after",
+        "why": "Shows transformation and builds trust faster than claims.",
+        "formats": [
+          "Carousel",
+          "Reel"
+        ],
+        "examples": [
+          "One room, three decisions that changed it"
+        ]
+      },
+      {
+        "name": "Calm process",
+        "why": "Answers the fear of chaos and budget overrun.",
+        "formats": [
+          "Carousel",
+          "Story"
+        ],
+        "examples": [
+          "What happens in week 1 of a project"
+        ]
+      },
+      {
+        "name": "Material notes",
+        "why": "Positions the studio as an expert in natural materials.",
+        "formats": [
+          "Post",
+          "Short video"
+        ],
+        "examples": [
+          "Why we choose oiled oak over lacquer"
+        ]
+      }
+    ],
+    "hooks": [
+      "Your renovation does not need more ideas. It needs fewer, better decisions.",
+      "We removed 40% of the furniture. The room got bigger and warmer.",
+      "Three questions to ask before you hire an interior designer."
+    ],
+    "keywords": [
+      "interior design studio",
+      "apartment renovation design",
+      "calm interiors"
+    ],
+    "words_to_use": [
+      "calm",
+      "considered",
+      "natural materials",
+      "finished"
+    ],
+    "words_to_avoid": [
+      "luxury",
+      "cheap",
+      "best in town"
+    ],
+    "faq": [
+      {
+        "q": "Do you work outside the city?",
+        "a": "To confirm with the owner before publishing.",
+        "fact_ids": [
+          "F03"
+        ]
+      }
+    ]
+  }
 }

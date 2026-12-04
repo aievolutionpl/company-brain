@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "aievolution-company-brain-builder"
-version = "2.0.0"
+version = "3.0.0"
 description = "Evidence-first company context and deterministic brand guidelines for AI agents"
 requires-python = ">=3.10"
 dependencies = ["jsonschema>=4.21,<5", "Pillow>=10,<13", "cairosvg>=2.7,<3"]
