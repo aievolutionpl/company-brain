@@ -12,7 +12,7 @@ def rgb(hex_):return tuple(int(hex_[i:i+2],16)/255 for i in (1,3,5))
 def lum(hex_):return sum(v*w for v,w in zip((x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4 for x in rgb(hex_)),(.2126,.7152,.0722)))
 def contrast(a,b):
     a,b=sorted((lum(a),lum(b)));return (b+.05)/(a+.05)
-def readable(bg):return '#111827' if contrast(bg,'#111827')>=contrast(bg,'#FFFFFF') else '#FFFFFF'
+def readable(bg):return '#000000' if contrast(bg,'#000000')>=contrast(bg,'#FFFFFF') else '#FFFFFF'
 def mix(a,b,t=.5):return '#'+''.join(f'{round((x*(1-t)+y*t)*255):02X}' for x,y in zip(rgb(a),rgb(b)))
 
 @lru_cache(maxsize=256)
@@ -64,70 +64,91 @@ class Board:
     def export(self):return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 2000" width="1600" height="2000">\n'+'\n'.join(self.e)+'\n</svg>\n'
 
 def render_board(brand,meta,base,out,asset_path,svg_only=False):
-    b=Board(); palette={c['role']:c['hex'] for c in brand['palette']}; bg=palette.get('background','#F4F4F1'); surface=palette.get('surface',mix(bg,'#FFFFFF',.6)); ink=palette.get('text',readable(bg)); primary=palette.get('primary','#5448C8'); accent=palette.get('accent',palette.get('secondary','#4D9BD8'))
-    if contrast(ink,bg)<4.5:ink=readable(bg)
-    si=ink if contrast(ink,surface)>=4.5 else readable(surface); muted=mix(si,surface,.25); border=mix(si,surface,.87); label=primary if contrast(primary,surface)>=4.5 else si
+    b=Board(); colors=brand['palette']; palette={c['role']:c['hex'] for c in colors}
+    bg=palette.get('background','#F4F4F1'); surface=palette.get('surface',mix(bg,'#FFFFFF',.6)); ink=palette.get('text',readable(bg)); primary=palette.get('primary','#344C46'); accent=palette.get('accent',palette.get('secondary','#B17857'))
+    if contrast(ink,bg)<4.5: ink=readable(bg)
     pl=meta['locale']=='pl'; L=lambda en,p: p if pl else en
-    status={'APPROVED':L('APPROVED','ZATWIERDZONE'),'OBSERVED':L('OBSERVED / REVIEW','OBSERWACJA / DO WERYFIKACJI'),'PROPOSED':L('PROPOSED / DRAFT','PROPOZYCJA / DRAFT')}[brand['status']]
-    b.rect(0,0,W,H,bg);b.rect(0,0,W,16,primary);b.rect(1120,0,480,16,accent)
-    b.text(66,78,'COMPANY BRAIN  /  BRAND DNA',24,ink,True);b.block(1020,52,status,510,50,20,15,ink,True)
+    line=mix(ink,bg,.75)
+    def rule(x,y,w): b.rect(x,y,w,1,line)
+    def label(x,y,text): b.block(x,y,text,700,25,16,12,ink,True)
+    def block(x,y,text,w,h,size=24,bold=False,color=None,minsize=14): b.block(x,y,str(text),w,h,size,minsize,color or ink,bold)
+    def section(x,y,w,n,title):
+        rule(x,y,w); label(x,y+13,n+'  /  '+title)
+    b.rect(0,0,W,H,bg)
+    b.block(76,54,'COMPANY BRAIN   /   BRAND GUIDELINES',850,30,18,14,ink,True)
+    status=brand['status']; st=readable(primary)
+    b.rect(1240,48,284,42,primary); block(1254,56,status,255,28,18,True,st)
     assets={a['id']:a for a in brand['assets'] if a['permission']=='APPROVED'}
-    logo=next((a for a in assets.values() if a['kind']=='LOGO'),None)
-    name_w=1120 if logo else 1450
-    b.block(64,112,brand['name'],name_w,142,88,42,ink,True)
-    b.block(69,259,brand['tagline'],1100,88,35,23,ink)
+    logo=next((a for a in brand['assets'] if a['kind']=='LOGO' and a['permission']=='APPROVED'),None)
+    if not logo: logo=next((a for a in brand['assets'] if a['kind']=='LOGO' and a['permission']=='REFERENCE_ONLY'),None)
+    block(76,112,brand['name'],1050 if logo else 1448,135,92,True,minsize=35)
+    block(80,255,brand['tagline'],1000,54,30,minsize=18)
     if logo:
-        b.rect(1240,110,294,210,surface,22, border);b.raster(asset_path(base,logo['path']),1262,132,250,166,True)
-    b.rect(65,365,1470,2,border)
-    left, lw, right, rw=65,830,925,610
-    def card(x,y,w,h,title,num):
-        b.rect(x,y,w,h,surface,22,border);b.text(x+28,y+44,num,20,label,True);b.text(x+78,y+44,title,25,si,True)
-    card(left,395,lw,300,L('COLOUR SYSTEM','SYSTEM KOLORÓW'),'01')
-    colors=brand['palette'][:12]; n=len(colors);cols=min(n or 1,6); rows=(n+cols-1)//cols; cell=(lw-56-(cols-1)*12)//cols; sh=80 if rows<=1 else 48
-    for i,c in enumerate(colors):
-        x=left+28+(i%cols)*(cell+12);y=462+(i//cols)*(107 if rows>1 else 0)
-        b.rect(x,y,cell,sh,c['hex'],10,border);b.block(x,y+sh+6,c['name'],cell,24,17,12,si,True);b.text(x,y+sh+49 if rows<=1 else y+sh+42,c['hex'].upper(),16,muted)
-    if n and rows==1:b.block(left+28,626,L('Exact HEX values from the supplied data.','Kody HEX zgodne z danymi wejściowymi.'),lw-56,48,20,16,muted)
-    if not n:b.block(left+28,467,L('No verified palette. Neutral rendering only.','Brak zweryfikowanej palety. Render neutralny.'),lw-56,160,29,20,si)
-    card(left,717,lw,345,L('TYPOGRAPHY','TYPOGRAFIA'),'02')
-    t=brand['typography'];b.block(left+30,768,L('HEADLINE FONT','FONT NAGŁÓWKA')+'  /  '+t['headline'],lw-60,40,19,14,label,True)
-    b.block(left+30,812,t['headline_sample'],lw-60,112,55,26,si,True)
-    b.block(left+30,926,L('BODY FONT','FONT TEKSTU')+'  /  '+t['body'],lw-60,40,19,14,label,True)
-    b.block(left+30,970,t['body_sample'],lw-60,64,25,18,si)
-    b.text(left+30,1047,L('Preview font: DejaVu Sans','Font podglądu: DejaVu Sans'),14,muted)
-    card(left,1084,lw,255,L('TONE OF VOICE','TON KOMUNIKACJI'),'03')
-    for i,v in enumerate(brand['tone'][:8]):
-        x=left+28+(i%4)*192;y=1155+(i//4)*76; b.rect(x,y,180,60,mix(surface,primary,.08),16,border);b.block(x+12,y+7,v,156,48,20,13,si,True)
-    if len(brand['tone'])<=4 and brand['do']:
-        b.block(left+28,1245,brand['do'][0],lw-56,72,23,17,muted)
-    card(left,1361,lw,260,L('POSITIONING','POZYCJONOWANIE'),'04')
-    b.block(left+28,1428,brand['positioning'],lw-56,170,34,21,si)
-    card(left,1643,lw,235,L('BRAND LANGUAGE / CTA','JĘZYK MARKI / CTA'),'05')
+        b.rect(1200,112,324,150,surface)
+        b.raster(asset_path(base,logo['path']),1214,120,296,128,True)
+        if logo['permission']=='REFERENCE_ONLY':
+            badge=L('OBSERVED · TO APPROVE','Z WITRYNY · DO ZATWIERDZENIA')
+            b.rect(1200,269,324,30,ink);block(1210,273,badge,304,23,14,True,readable(ink),11)
+    section(76,331,1448,'01',L('COLOUR SYSTEM','SYSTEM KOLORÓW'))
+    shown=colors[:8]; n=len(shown)
+    for i,c in enumerate(shown):
+        x=76+i*1448//max(1,n); end=76+(i+1)*1448//max(1,n); w=end-x
+        b.rect(x,383,w,146,c['hex']); fg=readable(c['hex'])
+        block(x+10,392,c['name'],w-20,43,21,True,fg,12)
+        block(x+10,469,c['hex'].upper(),w-20,23,16,True,fg,10)
+        block(x+10,494,c['role'].upper()+'  /  '+f'{contrast(c["hex"],ink):.1f}:1',w-20,24,13,False,fg,9)
+    if not shown: block(76,400,L('No palette supplied','Brak palety'),1000,60)
+    block(950,544,L('RATIO VS BRAND TEXT','KONTRAST Z TEKSTEM MARKI'),574,18,12,False,minsize=10)
+    section(76,560,890,'02',L('TYPOGRAPHY / DEJAVU SANS PREVIEW','TYPOGRAFIA / PODGLĄD DEJAVU SANS'))
+    t=brand['typography']; block(76,607,'Aa',210,160,133,True,minsize=80)
+    block(307,610,t['headline_sample'],650,78,43,True,minsize=22)
+    block(309,701,t['body_sample'],650,68,22,minsize=14)
+    block(76,777,L('HEADLINE','NAGŁÓWEK')+'  /  '+t['headline'],426,32,15,True,minsize=11)
+    block(510,777,L('BODY','TEKST')+'  /  '+t['body'],452,32,15,True,minsize=11)
+    section(1006,560,518,'03',L('POSITIONING','POZYCJONOWANIE'))
+    block(1006,610,brand['positioning'],518,190,28,minsize=16)
+    section(76,833,890,'04',L('TONE & LANGUAGE','TON I JĘZYK'))
+    tone=brand['tone'][:8]
+    for i,v in enumerate(tone):
+        x=76+(i%4)*222;y=881+(i//4)*47
+        col=mix(bg,primary,.13);fg=ink if contrast(ink,col)>=4.5 else readable(col)
+        b.rect(x,y,208,36,col);block(x+10,y+7,v,188,25,16,True,fg,11)
+    label(76,1001,L('DO','RÓB'));label(515,1001,L('AVOID','UNIKAJ'))
+    for i,item in enumerate(brand['do'][:3]): block(76,1031+i*37,'+  '+item,418,32,19,minsize=13)
+    for i,item in enumerate(brand['dont'][:3]): block(515,1031+i*37,'–  '+item,443,32,19,minsize=13)
+    section(1006,833,518,'05','CTA')
     for i,v in enumerate(brand['ctas'][:6]):
-        x=left+28+(i%2)*390;y=1713+(i//2)*47;b.rect(x,y+4,10,26,primary,5);b.block(x+23,y,v,355,43,23,16,si,True)
-    b.text(right,428,L('VISUAL APPLICATIONS','PRZYKŁADY ZASTOSOWAŃ'),25,ink,True)
-    applications=brand['applications'][:3]
-    if not applications: applications=[{'title':L('Visual direction','Kierunek wizualny'),'description':brand['photo_direction']}]
-    for i,a in enumerate(applications):
-        y=451+i*474; ph=312; b.rect(right,y,rw,450,surface,22,border)
-        asset=assets.get(a.get('asset_id')); x=right+12; yy=y+12; ww=rw-24
+        yy=881+i*43;block(1006,yy,'↗',28,30,21,True);block(1041,yy,v,483,32,20,True,minsize=13)
+    section(76,1189,1448,'06',L('APPLICATIONS','ZASTOSOWANIA'))
+    apps=brand['applications'][:3]
+    if not apps: apps=[{'title':L('Visual direction','Kierunek wizualny'),'description':brand['photo_direction']}]
+    for i,a in enumerate(apps):
+        x=76+i*493; y=1238; w=462; h=410; asset=assets.get(a.get('asset_id'))
         if asset and asset['kind'] in {'PHOTO','ILLUSTRATIVE'}:
-            b.raster(asset_path(base,asset['path']),x,yy,ww,ph)
+            b.raster(asset_path(base,asset['path']),x,y,w,h)
             if asset['kind']=='ILLUSTRATIVE':
-                b.rect(x+12,yy+12,230,34,'#111827',8);b.text(x+24,yy+36,L('ILLUSTRATIVE','ILUSTRACJA'),16,'#FFFFFF',True)
+                b.rect(x+12,y+12,180,32,'#111827');block(x+20,y+18,L('ILLUSTRATIVE','ILUSTRACJA'),164,22,14,True,'#FFFFFF',10)
         else:
-            c=primary if i%2==0 else accent; fg=readable(c)
-            b.rect(x,yy,ww,ph,c,16);b.rect(x+25,yy+25,52,6,fg,3)
-            b.text(x+25,yy+65,L('CONCEPT / TYPOGRAPHY','KONCEPT / TYPOGRAFIA'),17,fg,True)
-            b.block(x+25,yy+89,a['title'],ww-50,160,55,29,fg,True)
-            b.block(x+25,yy+254,brand['name'],ww-50,45,20,13,fg)
-        b.block(right+24,y+337,a['title'],rw-48,43,28,20,si,True)
-        b.block(right+24,y+383,a['description'],rw-48,58,22,15,si)
-    if len(applications)<3:
-        y=451+len(applications)*474
-        b.rect(right,y,rw,1878-y,surface,22,border);b.text(right+27,y+49,L('CREATIVE DIRECTION','KIERUNEK KREATYWNY'),22,label,True);b.block(right+27,y+68,brand['photo_direction'],rw-54,max(70,1878-y-100),30,18,si)
-    b.rect(0,1911,W,89,primary);footer=readable(primary)
-    b.block(65,1928,brand['tagline'],1000,60,29,20,footer,True);b.text(1100,1964,'AI EVOLUTION POLSKA  /  2.0',20,footer,True)
+            c=[primary,accent,surface][i]; fg=readable(c)
+            b.rect(x,y,w,h,c)
+            if i==0:
+                b.rect(x+27,y+67,w-54,1,fg)
+                block(x+27,y+25,'01  /  '+L('BRAND CONCEPT','KONCEPT MARKI'),w-54,30,14,True,fg,10)
+                block(x+27,y+133,a['title'],w-54,160,54,True,fg,25)
+                block(x+27,y+355,brand['name'],w-54,28,17,False,fg,11)
+            elif i==1:
+                block(x+27,y+35,brand['name'],w-54,70,24,True,fg,14)
+                block(x+27,y+156,brand['tagline'],w-54,155,44,True,fg,22)
+                block(x+27,y+360,'02  /  '+L('BRAND CONCEPT','KONCEPT MARKI'),w-54,25,14,True,fg,10)
+            else:
+                block(x+27,y+25,'03  /  '+L('BRAND CONCEPT','KONCEPT MARKI'),w-54,25,14,True,fg,10)
+                block(x+27,y+100,'Aa',w-54,140,110,True,fg,50)
+                block(x+27,y+276,a['title'],w-54,100,35,True,fg,18)
+        block(x,1662,a['title'],w,44,24,True,minsize=15)
+        block(x,1708,a['description'],w,90,19,minsize=13)
+    rule(76,1844,1448)
+    block(76,1867,brand['tagline'],850,46,22,False,minsize=14)
+    block(1040,1867,'Company Brain · AI Evolution Polska',484,46,17,True,minsize=12)
     svg=out/'brand_guidelines.svg';svg.write_text(b.export(),encoding='utf-8')
     if not svg_only:
         import cairosvg
