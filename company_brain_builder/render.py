@@ -3,17 +3,16 @@ from base64 import b64encode
 from functools import lru_cache
 from html import escape
 from io import BytesIO
-from pathlib import Path
 from PIL import Image, ImageOps, ImageFont
 
 W,H=1600,2000
 
 def rgb(hex_):return tuple(int(hex_[i:i+2],16)/255 for i in (1,3,5))
-def lum(hex_):return sum(v*w for v,w in zip((x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4 for x in rgb(hex_)),(.2126,.7152,.0722)))
+def lum(hex_):return sum(v*w for v,w in zip((x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4 for x in rgb(hex_)),(.2126,.7152,.0722),strict=True))
 def contrast(a,b):
     a,b=sorted((lum(a),lum(b)));return (b+.05)/(a+.05)
 def readable(bg):return '#000000' if contrast(bg,'#000000')>=contrast(bg,'#FFFFFF') else '#FFFFFF'
-def mix(a,b,t=.5):return '#'+''.join(f'{round((x*(1-t)+y*t)*255):02X}' for x,y in zip(rgb(a),rgb(b)))
+def mix(a,b,t=.5):return '#'+''.join(f'{round((x*(1-t)+y*t)*255):02X}' for x,y in zip(rgb(a),rgb(b),strict=True))
 
 @lru_cache(maxsize=256)
 def font(size,bold=False):

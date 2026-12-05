@@ -3,9 +3,9 @@ name: company-brain-builder
 description: Turn a company URL into an agent-ready Company Brain - deep research, captured logo/assets/colours/fonts, competitors, audience, content playbook, brand board, HTML brand book and system prompt. Use before any branded campaign, content, web, design, sales or automation work for a business.
 metadata:
   author: AI Evolution Polska
-  version: "3.0.0"
+  version: "3.1.0"
 ---
-# Company Brain Builder 3.0
+# Company Brain Builder 3.1
 
 One URL in → one portable folder out that any agent can load and immediately work for the business.
 
@@ -29,7 +29,7 @@ The CLI captures what is objectively on the website and renders outputs. **Judge
 
 ## BUILD workflow
 1. **Workspace.** One folder per client, outside this repository (e.g. `clients/<slug>/`). Never mix clients. Confirm identity when two businesses share a name.
-2. **Capture** (≈10–30 s, standard library + Pillow; robots.txt respected, same host only, scripts never executed):
+2. **Capture** (≈10–60 s, standard library + Pillow; robots.txt and Crawl-delay respected, same host only, private/local addresses refused, scripts never executed):
    ```bash
    company-brain capture https://client.com --out clients/<slug> --pages 12 --competitor https://rival1.com --competitor https://rival2.com
    ```

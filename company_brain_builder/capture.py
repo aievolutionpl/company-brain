@@ -7,11 +7,13 @@ Everything it extracts is *observed* evidence, never confirmed fact.
 """
 from __future__ import annotations
 
-import gzip
 import hashlib
 import io
+import ipaddress
 import json
 import re
+import socket
+import time
 import zlib
 from collections import Counter
 from dataclasses import dataclass, field
@@ -21,15 +23,19 @@ from pathlib import Path
 from urllib import robotparser
 from urllib.error import HTTPError, URLError
 from urllib.parse import urldefrag, urljoin, urlparse
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from PIL import Image
 
-USER_AGENT = 'CompanyBrainBuilder/3.0 (+https://github.com/aievolutionpl/company-brain)'
+from . import __version__
+
+USER_AGENT = f'CompanyBrainBuilder/{__version__} (+https://github.com/aievolutionpl/company-brain)'
 MAX_HTML = 3_000_000
 MAX_CSS = 1_500_000
 MAX_ASSET = 15_000_000
 TIMEOUT = 15
+DEFAULT_DELAY = 0.5   # seconds between requests to the same host
+MAX_CRAWL_DELAY = 10  # cap for robots.txt Crawl-delay
 
 # Pages that usually carry the facts an agent needs, in EN and PL.
 PRIORITY = [
@@ -187,11 +193,71 @@ class _Parser(HTMLParser):
         return '\n'.join(out)
 
 
+def public_host(host):
+    """True when every address the host resolves to is publicly routable."""
+    host = (host or '').strip('[]')
+    if not host or host.lower() == 'localhost' or host.lower().endswith('.localhost'):
+        return False
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except (socket.gaierror, UnicodeError, OSError):
+        return True  # unresolvable: the request itself will fail
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0].split('%')[0])
+        if not ip.is_global or ip.is_multicast:
+            return False
+    return True
+
+
+def bounded_decompress(data, encoding, limit):
+    """Inflate gzip/deflate bodies without allowing decompression bombs."""
+    if encoding not in ('gzip', 'deflate'):
+        return data
+    wbits = 16 + zlib.MAX_WBITS if encoding == 'gzip' else zlib.MAX_WBITS
+    out, rest = b'', data
+    while rest:  # gzip allows several concatenated members; the size limit is cumulative
+        d = zlib.decompressobj(wbits)
+        try:
+            out += d.decompress(rest, limit + 1 - len(out))
+        except zlib.error:
+            if encoding != 'deflate' or out:
+                raise ValueError('corrupt compressed response') from None
+            wbits = -zlib.MAX_WBITS  # raw deflate sent by some servers
+            continue
+        if len(out) > limit or d.unconsumed_tail:
+            raise ValueError(f'decompressed response larger than {limit} bytes')
+        rest = d.unused_data if encoding == 'gzip' else b''
+        if not d.eof:
+            break
+    return out
+
+
+class _SafeRedirect(HTTPRedirectHandler):
+    """Refuse redirects to private networks (SSRF guard) unless private hosts are allowed."""
+    def __init__(self, allow_private=False):
+        super().__init__()
+        self.allow_private = allow_private
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urlparse(urljoin(req.full_url, newurl))
+        if target.scheme not in ('http', 'https') or not (self.allow_private or public_host(target.hostname)):
+            raise URLError(f'redirect to non-public address refused: {newurl}')
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 class Fetcher:
-    def __init__(self, user_agent=USER_AGENT, timeout=TIMEOUT, opener=None):
+    """Polite HTTP client: robots.txt, per-host delay, size limits, private-network guard.
+
+    ``opener`` lets tests inject a fake transport; then the network guard and
+    the delay are off unless set explicitly.
+    """
+    def __init__(self, user_agent=USER_AGENT, timeout=TIMEOUT, opener=None, delay=None, allow_private=None):
         self.ua, self.timeout = user_agent, timeout
-        self.opener = opener or urlopen
+        self.delay = (0 if opener else DEFAULT_DELAY) if delay is None else max(0.0, delay)
+        self.allow_private = bool(opener) if allow_private is None else bool(allow_private)
+        self.opener = opener or build_opener(_SafeRedirect(self.allow_private)).open
         self.robots = {}
+        self.last_hit = {}
         self.log = []
 
     def allowed(self, url):
@@ -202,27 +268,42 @@ class Fetcher:
             try:
                 body, _, _ = self._get(root + '/robots.txt', 200_000)
                 rp.parse(body.decode('utf-8', 'replace').splitlines())
-            except (HTTPError, URLError, OSError, ValueError):
+            except HTTPError as exc:
+                # RFC 9309: 4xx means no rules; 5xx means assume full disallow.
+                rp.parse(['User-agent: *', 'Disallow: /'] if exc.code >= 500 else [])
+            except (URLError, OSError, ValueError):
                 rp.parse([])
             self.robots[root] = rp
         return self.robots[root].can_fetch(self.ua, url)
 
+    def _wait(self, url):
+        host = urlparse(url).netloc
+        rp = self.robots.get(f'{urlparse(url).scheme}://{host}')
+        crawl_delay = rp.crawl_delay(self.ua) if rp else None
+        delay = max(self.delay, min(float(crawl_delay or 0), MAX_CRAWL_DELAY))
+        if delay and host in self.last_hit:
+            pause = self.last_hit[host] + delay - time.monotonic()
+            if pause > 0:
+                time.sleep(pause)
+        self.last_hit[host] = time.monotonic()
+
     def _get(self, url, limit):
+        self._wait(url)
         req = Request(url, headers={'User-Agent': self.ua, 'Accept': '*/*', 'Accept-Encoding': 'gzip, deflate'})
         with self.opener(req, timeout=self.timeout) as resp:
             data = resp.read(limit + 1)
             if len(data) > limit:
                 raise ValueError(f'response larger than {limit} bytes')
-            enc = (resp.headers.get('Content-Encoding') or '').lower()
-            if enc == 'gzip':
-                data = gzip.decompress(data)
-            elif enc == 'deflate':
-                data = zlib.decompress(data)
-            return data, resp.headers.get('Content-Type', ''), resp.geturl()
+            enc = (resp.headers.get('Content-Encoding') or '').lower().strip()
+            return bounded_decompress(data, enc, limit), resp.headers.get('Content-Type', ''), resp.geturl()
 
     def get(self, url, limit):
-        if urlparse(url).scheme not in ('http', 'https'):
+        parts = urlparse(url)
+        if parts.scheme not in ('http', 'https'):
             raise ValueError(f'unsupported URL scheme: {url}')
+        if not self.allow_private and not public_host(parts.hostname):
+            self.log.append({'url': url, 'status': 'BLOCKED_PRIVATE'})
+            raise PermissionError(f'private or local address refused: {url} (use --allow-private for your own dev site)')
         if not self.allowed(url):
             self.log.append({'url': url, 'status': 'BLOCKED_BY_ROBOTS'})
             raise PermissionError(f'robots.txt disallows {url}')
@@ -309,12 +390,12 @@ def rank_links(home, pages_links, limit):
     scored.sort()
     picked, kinds = [], Counter()
     # Prefer breadth: at most two pages of each kind before filling up.
-    for score, _, _, url in scored:
+    for _, _, _, url in scored:
         kind = page_kind(url)
         if kinds[kind] < 2:
             picked.append(url)
             kinds[kind] += 1
-    for score, _, _, url in scored:
+    for _, _, _, url in scored:
         if url not in picked:
             picked.append(url)
     return picked[:limit]
@@ -398,7 +479,7 @@ def _sat_light(hexv):
 
 
 def _distance(a, b):
-    return sum((x - y) ** 2 for x, y in zip(_rgb(a), _rgb(b))) ** .5
+    return sum((x - y) ** 2 for x, y in zip(_rgb(a), _rgb(b), strict=True)) ** .5
 
 
 def rank_palette(counts, variables, theme_color=None, limit=8):
@@ -547,8 +628,6 @@ def store_image(data, ctype, url, target_stem, max_pixels=40_000_000):
         fmt = (im.format or 'PNG').upper()
         if fmt in ('ICO', 'GIF', 'BMP', 'TIFF', 'AVIF') or is_svg:
             frame = im.convert('RGBA')
-            if fmt == 'ICO':
-                frame = im.convert('RGBA')
             out = target_stem.with_suffix('.png')
             frame.save(out, 'PNG')
         else:
@@ -581,14 +660,18 @@ def crawl(url, fetcher, max_pages):
     try:
         data, ctype, final = fetcher.get(url, MAX_HTML)
     except PermissionError as exc:
-        raise RuntimeError(str(exc))
+        raise RuntimeError(str(exc)) from None
     except (HTTPError, URLError, OSError, ValueError) as exc:
-        raise RuntimeError(f'Cannot fetch {url}: {exc}')
+        raise RuntimeError(f'Cannot fetch {url}: {exc}') from None
+    if ctype and 'html' not in ctype.lower():
+        raise RuntimeError(f'{url} is not an HTML page ({ctype})')
     home = parse_page(final, decode_html(data, ctype))
     pages.append(home)
+    seen = {url, final}
     for link in rank_links(final, home.links, max_pages - 1):
-        if any(p.url == link for p in pages):
+        if link in seen:
             continue
+        seen.add(link)
         try:
             data, ctype, got = fetcher.get(link, MAX_HTML)
         except (HTTPError, URLError, OSError, ValueError, PermissionError) as exc:
@@ -596,6 +679,12 @@ def crawl(url, fetcher, max_pages):
             continue
         if 'html' not in ctype.lower():
             continue
+        if not same_site(got, final):  # redirected off-site: not this company's evidence
+            errors.append({'url': link, 'error': f'redirected off-site to {got}'})
+            continue
+        if got != link and got in seen:
+            continue
+        seen.add(got)
         pages.append(parse_page(got, decode_html(data, ctype)))
     return pages, errors
 
@@ -670,7 +759,7 @@ def capture_site(url, fetcher, max_pages=10, max_images=8, asset_dir=None, light
         stored_photos = 0
         for cand in logos + photos:
             if cand['kind'] == 'PHOTO' and stored_photos >= max_images:
-                continue
+                break
             stem = asset_dir / (('logo_' if cand['kind'] == 'LOGO' else 'img_') + hashlib.sha256(cand['url'].encode()).hexdigest()[:12])
             try:
                 data, ctype, _ = fetcher.get(cand['url'], MAX_ASSET)
@@ -683,6 +772,7 @@ def capture_site(url, fetcher, max_pages=10, max_images=8, asset_dir=None, light
                 continue
             if cand['kind'] == 'PHOTO' and (w < 300 or h < 200):
                 path.unlink(missing_ok=True)
+                path.with_suffix('.svg').unlink(missing_ok=True)
                 continue
             if cand['kind'] == 'PHOTO':
                 stored_photos += 1
@@ -731,10 +821,10 @@ def summary_md(capture):
     return '\n\n'.join(L) + '\n'
 
 
-def capture(url, out, max_pages=10, max_images=8, competitors=(), fetcher=None, today=None):
+def capture(url, out, max_pages=10, max_images=8, competitors=(), fetcher=None, today=None, delay=None, allow_private=None):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    fetcher = fetcher or Fetcher()
+    fetcher = fetcher or Fetcher(delay=delay, allow_private=allow_private)
     if not urlparse(url).scheme:
         url = 'https://' + url
     site, pages = capture_site(url, fetcher, max_pages, max_images, out / 'assets' / 'raw')

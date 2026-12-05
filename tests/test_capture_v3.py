@@ -1,5 +1,4 @@
 import io
-import json
 import tempfile
 import unittest
 from datetime import date
@@ -10,7 +9,7 @@ from urllib.error import HTTPError
 from PIL import Image
 
 from company_brain_builder.capture import Fetcher, capture, css_colours, rank_palette, parse_page
-from company_brain_builder.cli import audit, build, load, validate, main
+from company_brain_builder.cli import build, load, validate, main
 from company_brain_builder.scaffold import scaffold
 
 ROOT = Path(__file__).resolve().parents[1]

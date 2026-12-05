@@ -3,6 +3,7 @@ import argparse
 import copy
 import hashlib
 import json
+import re
 import shutil
 import sys
 from collections import defaultdict
@@ -13,8 +14,9 @@ from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 from PIL import Image
 
-from .render import contrast, render_board
+from . import __version__
 from .brandbook import brandbook_html
+from .render import contrast, render_board
 
 SCHEMA = json.loads(files('company_brain_builder').joinpath('schema.json').read_text(encoding='utf-8'))
 CATEGORIES = ['identity', 'offer', 'audience', 'positioning', 'contact', 'operations', 'sales', 'marketing', 'seo', 'technology', 'trust', 'goals']
@@ -29,6 +31,11 @@ def dump(path, data):
 
 def load(path):
     return json.loads(Path(path).read_text(encoding='utf-8'))
+
+
+def css_string(value):
+    """Font names come from websites: keep them from breaking out of a CSS string."""
+    return re.sub(r'["\\;{}<>\n\r]', '', str(value)).strip() or 'sans-serif'
 
 
 def local_asset(base, name):
@@ -369,14 +376,18 @@ def build(data, base, out, svg_only=False, today=None):
         (out / filename).write_text(content, encoding='utf-8')
     fonts = b['typography']
     css = (':root {\n' + ''.join(f'  --brand-{c["role"]}: {c["hex"]};\n' for c in b['palette'] if c['role'] != 'other')
-           + f'  --brand-font-headline: "{fonts["headline"]}", "{fonts["fallback"]}", sans-serif;\n'
-           + f'  --brand-font-body: "{fonts["body"]}", "{fonts["fallback"]}", sans-serif;\n}}\n')
+           + f'  --brand-font-headline: "{css_string(fonts["headline"])}", "{css_string(fonts["fallback"])}", sans-serif;\n'
+           + f'  --brand-font-body: "{css_string(fonts["body"])}", "{css_string(fonts["fallback"])}", sans-serif;\n}}\n')
     (out / 'brand_tokens.css').write_text(css, encoding='utf-8')
     render_board(b, data['meta'], out, out, local_asset, svg_only)
     (out / 'brandbook.html').write_text(brandbook_html(data, result), encoding='utf-8')
+    # Only files produced by this build: leftovers from earlier builds are not part of the pack.
+    produced = [n for n in OUTPUT_FILES if n != 'manifest.json' and (out / n).is_file()] + [a['path'] for a in b['assets']]
+    if svg_only:
+        produced = [n for n in produced if n != 'brand_guidelines.png']
     manifest = {'brand': b['name'], 'slug': data['meta']['slug'], 'built_at': result['as_of'], 'readiness': result['score']['total'],
-                'files': {p.relative_to(out).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()[:16]
-                          for p in sorted(out.rglob('*')) if p.is_file() and p.name != 'manifest.json'}}
+                'tool_version': __version__,
+                'files': {n: hashlib.sha256((out / n).read_bytes()).hexdigest()[:16] for n in sorted(set(produced))}}
     dump(out / 'manifest.json', manifest)
     return result
 
@@ -387,7 +398,10 @@ def run_capture(args):
     from .capture import capture
     from .scaffold import scaffold
     out = args.out
-    result = capture(args.url, out, max(1, min(args.pages, 25)), max(0, min(args.images, 24)), args.competitor[:7])
+    if len(args.competitor) > 7:
+        print('Note: only the first 7 competitors are captured.', file=sys.stderr)
+    result = capture(args.url, out, max(1, min(args.pages, 25)), max(0, min(args.images, 24)), args.competitor[:7],
+                     delay=args.delay, allow_private=args.allow_private)
     draft = scaffold(result)
     target = out / 'company_brain.json'
     if target.exists():
@@ -409,14 +423,17 @@ def run_capture(args):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(prog='company-brain', description=__doc__)
+    p.add_argument('--version', action='version', version=f'%(prog)s {__version__}')
     sub = p.add_subparsers(dest='command', required=True)
     c = sub.add_parser('capture', help='Politely crawl a website and scaffold a draft company brain')
     c.add_argument('url')
     c.add_argument('--out', required=True, type=Path, help='Client directory (one per client)')
     c.add_argument('--pages', type=int, default=10)
     c.add_argument('--images', type=int, default=8)
-    c.add_argument('--competitor', action='append', default=[], help='Competitor URL (repeatable)')
+    c.add_argument('--competitor', action='append', default=[], help='Competitor URL (repeatable, max 7)')
+    c.add_argument('--delay', type=float, default=None, help='Seconds between requests to one host (default 0.5; robots Crawl-delay wins if higher)')
+    c.add_argument('--allow-private', action='store_true', default=None, help='Allow localhost/private network addresses (your own dev site only)')
     for name in ['validate', 'audit', 'score', 'build']:
         s = sub.add_parser(name)
         s.add_argument('input', type=Path)

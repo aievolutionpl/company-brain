@@ -1,15 +1,39 @@
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
+
 [project]
 name = "aievolution-company-brain-builder"
-version = "3.0.0"
+version = "3.1.0"
 description = "Evidence-first company context and deterministic brand guidelines for AI agents"
+readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["jsonschema>=4.21,<5", "Pillow>=10,<13", "cairosvg>=2.7,<3"]
+authors = [{ name = "AI Evolution Polska" }]
+keywords = ["ai-agents", "brand", "company-context", "llm", "skill"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Environment :: Console",
+  "Topic :: Office/Business",
+]
+dependencies = ["jsonschema>=4.21,<5", "Pillow>=10.1,<13", "cairosvg>=2.7,<3"]
+
+[project.urls]
+Homepage = "https://github.com/aievolutionpl/company-brain"
+Issues = "https://github.com/aievolutionpl/company-brain/issues"
+
 [project.scripts]
 company-brain = "company_brain_builder.cli:main"
+
 [tool.setuptools]
 packages = ["company_brain_builder"]
+
 [tool.setuptools.package-data]
 company_brain_builder = ["*.json"]
+
+[tool.ruff]
+line-length = 200
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["F", "E9", "B"]
+ignore = ["E731"]
