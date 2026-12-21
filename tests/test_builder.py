@@ -25,6 +25,28 @@ class BrainTests(unittest.TestCase):
         f['verified_at']='2026-12-04';self.assertEqual(audit(self.d,TODAY)['allowed_claim_ids'],['F01'])
         self.d['conflicts']=[{'fact_id':'F01','source_ids':['S01'],'description':'conflict','resolved':False}]
         self.assertEqual(audit(self.d,TODAY)['allowed_claim_ids'],[])
+    def test_blocked_facts_do_not_confirm_category(self):
+        fact = self.d['facts'][0]
+        fact.update(status='CONFIRMED', verified_at='2026-12-04', ttl_days=7)
+        initial = audit(self.d, TODAY)
+        self.assertNotIn('offer', initial['categories_without_confirmed_facts'])
+        self.assertEqual(initial['allowed_claim_ids'], [])
+        fact['approved_claim'] = True
+        for reason in ('expired', 'conflict'):
+            with self.subTest(reason=reason):
+                if reason == 'expired':
+                    fact['verified_at'] = '2026-11-01'
+                else:
+                    fact['verified_at'] = '2026-12-04'
+                    self.d['conflicts'] = [dict(fact_id='F01', source_ids=['S01'], description='conflict', resolved=False)]
+                result = audit(self.d, TODAY)
+                self.assertIn('offer', result['categories_without_confirmed_facts'])
+                self.assertLess(result['score']['parts']['facts'], initial['score']['parts']['facts'])
+                self.assertIn('F01', result['score']['next_actions'][0])
+                self.assertEqual(result['allowed_claim_ids'], [])
+        self.d['facts'][1].update(category='offer', status='CONFIRMED', source_ids=['S01'], verified_at='2026-12-04', value='Other offer')
+        self.assertNotIn('offer', audit(self.d, TODAY)['categories_without_confirmed_facts'])
+
     def test_future_date(self):
         self.d['facts'][0]['verified_at']='2027-01-01';self.assertTrue(validate(self.d,DEMO.parent,TODAY))
     def test_asset_traversal(self):
