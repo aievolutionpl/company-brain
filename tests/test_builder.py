@@ -1,3 +1,4 @@
+import re
 import tempfile
 import unittest
 from datetime import date
@@ -55,10 +56,31 @@ class BrainTests(unittest.TestCase):
     def test_approval_source(self):
         self.d['brand']['status']='APPROVED';self.d['sources'][0]['type']='USER_REFERENCE'
         self.assertTrue(any('APPROVED brand' in x for x in validate(self.d,DEMO.parent,TODAY)))
+    def test_start_guide_tracks_locale_claims_and_current_files(self):
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td)
+            build(self.d, DEMO.parent, out, today=TODAY)
+            guide = (out / 'START.md').read_text(encoding='utf-8')
+            self.assertIn('Internal draft only', guide)
+            self.assertIn('brand_guidelines.png', guide)
+            self.d['meta']['locale'] = 'pl'
+            self.d['facts'][0].update(status='CONFIRMED', verified_at='2026-12-04', approved_claim=True)
+            build(self.d, DEMO.parent, out, svg_only=True, today=TODAY)
+            guide = (out / 'START.md').read_text(encoding='utf-8')
+            self.assertIn('Fakty dopuszczone do publikacji | **1**', guide)
+            self.assertNotIn('Tylko szkic', guide)
+            self.assertNotIn('brand_guidelines.png', guide)
+            self.assertIn('brand_guidelines.svg', guide)
+            files = load(out / 'manifest.json')['files']
+            self.assertIn('START.md', files)
+            for target in re.findall(r'\]\(([^)]+)\)', guide):
+                self.assertIn(target, files)
+                self.assertTrue((out / target).is_file())
+
     def test_build_pack(self):
         with tempfile.TemporaryDirectory() as td:
             out=Path(td)/'out';build(self.d,DEMO.parent,out)
-            self.assertEqual(len(list(out.iterdir())),15)
+            self.assertEqual(len(list(out.iterdir())),16)
             with Image.open(out/'brand_guidelines.png') as im:self.assertEqual(im.size,(1600,2000))
             self.assertEqual(validate(load(out/'company_brain.json'),out),[])
             self.assertIn('None. Do not invent', (out/'AGENT_CONTEXT.md').read_text())
