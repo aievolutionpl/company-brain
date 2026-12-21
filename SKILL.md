@@ -60,6 +60,13 @@ Zachowaj identyfikatory istniejącej bazy. Nowym źródłom i plikom nadaj unika
 
 ## USE i przekazanie wyników
 
-Zacznij od `AGENT_CONTEXT.md` i [tabeli integracji](references/agent-integration.md). Sprawdź firmę i datę pakietu. W treściach publicznych używaj tylko informacji z `approved_claims.json`, które bieżący audyt nadal dopuszcza. Przed publikacją ponownie sprawdź ceny, godziny i oceny. Pusta lista oznacza, że możesz przygotować szkic wewnętrzny bez niepotwierdzonych obietnic. Korzystaj tylko z zatwierdzonych materiałów wizualnych.
+Sprawdź `START.md`, jeśli jest dostępny. W starszych pakietach przejdź bezpośrednio do briefu. Skorzystaj z `AGENT_CONTEXT.md` i [tabeli integracji](references/agent-integration.md). Sprawdź firmę i datę pakietu. W treściach publicznych używaj tylko informacji z `approved_claims.json`, które bieżący audyt nadal dopuszcza. Przed publikacją ponownie sprawdź ceny, godziny i oceny. Pusta lista oznacza, że możesz przygotować szkic wewnętrzny bez niepotwierdzonych obietnic. Korzystaj tylko z zatwierdzonych materiałów wizualnych.
 
 Po budowie lub audycie podaj wynik na 100, zakres weryfikacji, co można wykorzystać, co wymaga decyzji i maksymalnie trzy priorytety. Dołącz odnośniki do właściwych plików. Przy zadaniu USE dostarcz zamówioną treść i krótko wskaż istotne ograniczenia.
+
+## Przekazanie folderu po budowie
+
+1. Sprawdź, czy `manifest.json` wskazuje `START.md` i pliki potrzebne do zadania. Pomijaj pozostałości poprzedniej wersji. Jeśli przekazujesz cały pakiet, buduj do nowego, pustego folderu. Dołącz również sam manifest.
+2. Podaj użytkownikowi ścieżkę do źródłowego `company_brain.json` oraz osobno linki do `output/START.md` i `output/brandbook.html`. Dopasuj ścieżki do wybranego katalogu wynikowego. Wyjaśnij, gdzie zapisać zmianę oferty i jak odbudować pakiet.
+3. Zaproponuj jedno pierwsze zadanie związane z celem firmy. Dla treści dodaj `CONTENT_PLAYBOOK.md`, dla sprzedaży `COMPETITORS.md`, dla projektu wizualnego `brand_tokens.json` i `creative_brief.md`. Wskaż, co można zrobić już teraz, a co wymaga dodatkowej zgody.
+4. Jeśli lista dopuszczonych faktów jest pusta, pokaż jedno pytanie, którego rozstrzygnięcie umożliwi rozpoczęcie pracy. Nie uznawaj technicznego powodzenia budowy za zgodę na publikację.
