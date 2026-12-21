@@ -5,13 +5,13 @@ Install the repository as a skill in any host that reads `SKILL.md` (Hermes, Cla
 ## Pack → downstream agents (file contracts, not hard-wired integrations)
 | Consumer | Reads |
 |---|---|
-| Any agent, every task | `AGENT_CONTEXT.md` |
-| Dedicated company assistant / chatbot | `SYSTEM_PROMPT.md` + `approved_claims.json` |
-| Content, social, newsletter | `CONTENT_PLAYBOOK.md`, `brand_tokens.json`, approved assets |
-| Ads (Meta/Google) | `approved_claims.json`, `audience[]`, `creative_brief.md`, tokens |
-| Web / landing page | `brand_tokens.css`, offer facts, CTAs, assets |
-| Sales / outreach | `COMPETITORS.md`, audience objections, approved claims |
-| Design / video | `brand_guidelines.png`, `brandbook.html`, photo + motion direction |
+| Any agent, every task | `COMPANY_BRAIN.md` or the short `AI/AGENT_CONTEXT.md` |
+| Dedicated company assistant / chatbot | `AI/SYSTEM_PROMPT.md` + `Data/approved_claims.json` |
+| Content, social, newsletter | `AI/CONTENT_PLAYBOOK.md`, `Branding/brand_tokens.json`, approved assets |
+| Ads (Meta/Google) | `Data/approved_claims.json`, `audience[]`, `AI/creative_brief.md`, tokens |
+| Web / landing page | `Branding/brand_tokens.css`, offer facts, CTAs, assets |
+| Sales / outreach | `Research/COMPETITORS.md`, audience objections, approved claims |
+| Design / video | `Branding/brand_guidelines.png`, `Branding/brandbook.html`, photo + motion direction |
 
 Each consumer checks its own permissions and still reviews before publishing.
 

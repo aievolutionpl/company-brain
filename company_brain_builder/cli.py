@@ -482,6 +482,7 @@ def main(argv=None):
         if name == 'build':
             s.add_argument('--out', required=True, type=Path)
             s.add_argument('--svg-only', action='store_true')
+            s.add_argument('--flat', action='store_true', help='Use the legacy single-directory export without PDF')
     args = p.parse_args(argv)
     try:
         if args.command == 'capture':
@@ -506,7 +507,10 @@ def main(argv=None):
             return 0
         if args.input.resolve() == (args.out / 'company_brain.json').resolve():
             raise ValueError('Output must not overwrite canonical input JSON')
-        result = build(data, args.input.parent, args.out, args.svg_only)
+        from .package import assemble
+        if args.input.resolve().is_relative_to(args.out.resolve()):
+            raise ValueError('Choose an output directory separate from the source')
+        result = (build if args.flat else assemble)(data, args.input.parent, args.out, args.svg_only)
         print(f'Built company brain: {args.out} · readiness {result["score"]["total"]}/100')
         return 0
     except (OSError, ValueError, RuntimeError) as exc:

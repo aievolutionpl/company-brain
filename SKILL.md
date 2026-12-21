@@ -3,7 +3,7 @@ name: company-brain-builder
 description: "Twórz, aktualizuj i audytuj bazę wiedzy firmy dla agentów AI na podstawie strony, źródeł i decyzji właściciela. Użyj do analizy marki, konkurencji, odbiorców, opracowania brand booka lub pracy z istniejącym pakietem Company Brain. Build, refresh, audit or use a company brain, brand guidelines and agent context."
 metadata:
   author: AI Evolution Polska
-  version: "3.1.0"
+  version: "3.2.0"
 ---
 
 # Company Brain Builder
@@ -42,7 +42,7 @@ Tryby to instrukcje dla agenta. Program ma pięć poleceń wymienionych w README
    company-brain score ../klienci/studio/company_brain.json
    company-brain build ../klienci/studio/company_brain.json --out ../klienci/studio/output
    ```
-   Napraw błędy walidacji przed budową. Nie wyciszaj ostrzeżeń. Sprawdź planszę PNG i `brandbook.html` pod kątem czytelności, uciętego tekstu i oznaczeń logo. Jeśli nie możesz otworzyć podglądu, powiedz o tym.
+   Napraw błędy walidacji przed budową. Nie wyciszaj ostrzeżeń. Sprawdź wszystkie strony `COMPANY_BRAIN.pdf`, planszę PNG i `Branding/brandbook.html` pod kątem czytelności, uciętego tekstu i oznaczeń logo. Jeśli nie możesz otworzyć podglądu, powiedz o tym.
 
 ## Kiedy wolno użyć informacji
 
@@ -60,13 +60,13 @@ Zachowaj identyfikatory istniejącej bazy. Nowym źródłom i plikom nadaj unika
 
 ## USE i przekazanie wyników
 
-Sprawdź `START.md`, jeśli jest dostępny. W starszych pakietach przejdź bezpośrednio do briefu. Skorzystaj z `AGENT_CONTEXT.md` i [tabeli integracji](references/agent-integration.md). Sprawdź firmę i datę pakietu. W treściach publicznych używaj tylko informacji z `approved_claims.json`, które bieżący audyt nadal dopuszcza. Przed publikacją ponownie sprawdź ceny, godziny i oceny. Pusta lista oznacza, że możesz przygotować szkic wewnętrzny bez niepotwierdzonych obietnic. Korzystaj tylko z zatwierdzonych materiałów wizualnych.
+Zacznij od `COMPANY_BRAIN.md`. Sam dokument wystarczy do przygotowania szkicu. Jeśli masz pełny eksport, skorzystaj z `AI/AGENT_CONTEXT.md` i [tabeli integracji](references/agent-integration.md). Sprawdź firmę i datę pakietu. W treściach publicznych używaj tylko informacji z `Data/approved_claims.json`, które bieżący audyt nadal dopuszcza. Przed publikacją ponownie sprawdź ceny, godziny i oceny. Pusta lista oznacza, że możesz przygotować szkic wewnętrzny bez niepotwierdzonych obietnic. Korzystaj tylko z zatwierdzonych materiałów wizualnych.
 
 Po budowie lub audycie podaj wynik na 100, zakres weryfikacji, co można wykorzystać, co wymaga decyzji i maksymalnie trzy priorytety. Dołącz odnośniki do właściwych plików. Przy zadaniu USE dostarcz zamówioną treść i krótko wskaż istotne ograniczenia.
 
 ## Przekazanie folderu po budowie
 
-1. Sprawdź, czy `manifest.json` wskazuje `START.md` i pliki potrzebne do zadania. Pomijaj pozostałości poprzedniej wersji. Jeśli przekazujesz cały pakiet, buduj do nowego, pustego folderu. Dołącz również sam manifest.
-2. Podaj użytkownikowi ścieżkę do źródłowego `company_brain.json` oraz osobno linki do `output/START.md` i `output/brandbook.html`. Dopasuj ścieżki do wybranego katalogu wynikowego. Wyjaśnij, gdzie zapisać zmianę oferty i jak odbudować pakiet.
-3. Zaproponuj jedno pierwsze zadanie związane z celem firmy. Dla treści dodaj `CONTENT_PLAYBOOK.md`, dla sprzedaży `COMPETITORS.md`, dla projektu wizualnego `brand_tokens.json` i `creative_brief.md`. Wskaż, co można zrobić już teraz, a co wymaga dodatkowej zgody.
-4. Jeśli lista dopuszczonych faktów jest pusta, pokaż jedno pytanie, którego rozstrzygnięcie umożliwi rozpoczęcie pracy. Nie uznawaj technicznego powodzenia budowy za zgodę na publikację.
+1. Udostępnij najpierw **COMPANY_BRAIN.pdf** do przeczytania i **COMPANY_BRAIN.md** dla agenta. Sprawdź, czy dokumenty dotyczą tej samej firmy. Zweryfikuj listę dopuszczonych faktów z audytem. Wskaż braki, status marki i ograniczenia dotyczące zdjęć.
+2. Sprawdź spis w `Data/manifest.json`. Wyjaśnij podfoldery jednym zdaniem na każdy. Branding zawiera księgę i kolory, Assets materiały, Research źródła, AI instrukcje, Data kopię bazy i stan weryfikacji. Klientowi przekaż wyłącznie potrzebne pliki. Markdown zawiera pełną wiedzę wewnętrzną.
+3. Pokaż jedno konkretne zadanie dla tej firmy i identyfikator faktu, na którym się opiera. Jeśli brak zgód, wskaż jedno pytanie do właściciela. Danych z przykładu VOLT nigdy nie przenoś do klienta.
+4. Podaj ścieżkę do głównej bazy poza eksportem. Aby odświeżyć pakiet, zmień źródło, powtórz walidację i budowę. Dla poprzedniej struktury używaj `--flat` tylko na życzenie lub gdy istniejąca integracja tego wymaga.

@@ -2,73 +2,67 @@
 
 # Company Brain Builder
 
-**Podajesz adres strony firmy. Otrzymujesz folder, z którego agent AI może korzystać przy pisaniu postów, tworzeniu ofert i projektowaniu strony.** W środku znajdzie informacje o firmie, zasady komunikacji, materiały marki i listę faktów zatwierdzonych do publikacji.
+**Zbierz wiedzę o firmie raz. Przekaż ją agentowi AI w jednym pliku, a zespołowi pokaż 12-stronicowy PDF.**
 
-Wyobraź sobie, że jutro do zespołu dołącza nowa osoba. Co jej pokażesz, żeby mogła przygotować pierwszy post? Company Brain pomaga zebrać te materiały w jednym miejscu. Każdemu kolejnemu agentowi możesz udostępnić ten sam zestaw plików.
+Załóżmy, że chcesz przygotować post o nowym samochodzie. Agent powinien wiedzieć, do kogo pisze, jak wygląda auto i czy może już podać cenę. Company Brain porządkuje te informacje razem ze źródłami, zasadami marki i listą spraw do wyjaśnienia.
 
-[Jak to działa](#jak-to-działa) · [Mapa folderu](#mapa-folderu) · [Instalacja](#instalacja) · [Demo](#demo-bez-pobierania-strony) · [Instrukcja agenta](SKILL.md)
+[Zobacz PDF](docs/volt/COMPANY_BRAIN.pdf) · [Przeczytaj Markdown](docs/volt/COMPANY_BRAIN.md) · [Interaktywne demo](docs/volt/index.html) · [Instalacja](#instalacja)
+
+## Zobacz przykład VOLT
+
+VOLT to fikcyjna marka samochodów elektrycznych. Stworzyliśmy dla niej znak, wizualizacje modelu V01, paletę kolorów i język komunikacji. PDF poniżej powstał z [przykładowej bazy](examples/volt.json) przy użyciu tego samego polecenia, którego użyjesz dla swojej firmy.
+
+[![Cztery strony księgi VOLT. Okładka z modelem V01, odbiorcy, paleta i fotografia](docs/volt/preview.jpg)](docs/volt/COMPANY_BRAIN.pdf)
+
+**Wypróbuj [interaktywny podgląd](docs/volt/index.html).** Na GitHubie wybierz „Download raw file”, zapisz plik HTML i otwórz go w przeglądarce. Możesz przewracać strony strzałkami, kopiować kolory, sprawdzać zawartość folderów i pobrać oba dokumenty. Wszystko działa offline.
+
+### Pierwsze zadanie dla AI
+
+Przekaż agentowi [COMPANY_BRAIN.md](docs/volt/COMPANY_BRAIN.md) i wypróbuj takie polecenie.
+
+> Napisz krótki post VOLT zapraszający na jazdę próbną. Wykorzystaj jeden zatwierdzony fakt. Pod postem podaj jego identyfikator i wskaż, jakiej informacji zabrakło. Niczego nie publikuj.
+
+**Przykładowy szkic dla fikcyjnej marki**
+
+> Którą ulicą codziennie wracasz do domu? Zaproponuj ją przy umawianiu jazdy próbnej V01. Sprawdź widoczność na znajomym skrzyżowaniu i zobacz, jak parkuje Ci się pod domem. Zaplanuj jazdę swoją trasą.
+
+Agent wykorzystał fakt F04 o możliwości zaproponowania własnej trasy. Pominął cenę, bo w bazie VOLT brakuje zatwierdzonego cennika.
 
 ## Jak to działa
 
-![Program pobiera stronę, agent sprawdza źródła, właściciel zatwierdza informacje, program tworzy pakiet](docs/proces.svg)
+![Program pobiera stronę, agent bada rynek, właściciel zatwierdza dane, program tworzy pakiet](docs/proces.svg)
 
-1. **Podajesz adres.** Program odczytuje podstrony i pobiera dostępne materiały. Powstaje pierwsza wersja bazy.
-2. **Agent sprawdza szczegóły.** Porównuje ofertę z konkurencją, szuka pytań klientów w opiniach i wskazuje luki. Do tego potrzebuje dostępu do wyszukiwarki.
-3. **Ty decydujesz.** Potwierdzasz fakty i określasz, które informacje oraz zdjęcia można wykorzystać publicznie.
-4. **Program buduje pakiet.** Otwierasz `START.md` i wybierasz zadanie. Agent musi mieć dostęp do odpowiednich plików.
+1. **Podajesz adres strony.** Program pobiera dostępne teksty i materiały graficzne. Zapisuje pierwszą wersję bazy.
+2. **Agent uzupełnia wiedzę.** Sprawdza opinie, klientów i konkurencję. Potrzebuje do tego dostępu do wyszukiwarki. Zapisuje źródła i sygnalizuje rozbieżności.
+3. **Ty zatwierdzasz informacje.** Decydujesz osobno o poprawności faktów, zgodzie na publikację i prawach do materiałów.
+4. **Program tworzy folder firmy.** PDF służy do przeglądu. Markdown zawiera również szczegóły, które nie zmieściły się w podsumowaniu.
 
-### Przykład z salonu kominków
+<details><summary>Co się stanie, jeśli dwa źródła podają różne informacje?</summary>
 
-Chcesz zaprosić klientów na sobotnią prezentację. Co zrobi agent, jeśli znajdzie dwie różne godziny otwarcia?
+![Agent pomija sporną godzinę otwarcia do czasu wyjaśnienia i akceptacji](docs/decyzja.svg)
 
-![Strona podaje 9.00, profil 10.00. Agent pomija godzinę do czasu potwierdzenia i zgody na publikację.](docs/decyzja.svg)
-
-Po wyjaśnieniu rozbieżności agent zapisuje źródło decyzji, zamyka konflikt i ponownie buduje pakiet. Teraz w zaproszeniu może napisać „W sobotę otwieramy o 10.00”.
+</details>
 
 ## Mapa folderu
 
-W przykładzie firma ma katalog `klienci/studio/`. Polecenie `capture` tworzy materiały źródłowe i bazę. Przy `build` wybierasz katalog wynikowy. Tutaj nazywa się `output/`.
+Po uruchomieniu polecenia `build` otwórz wybrany katalog wynikowy. Wszystkie najważniejsze informacje znajdziesz w dwóch dokumentach.
 
-![Mapa katalogu studio z materiałami źródłowymi, bazą company_brain.json oraz plikami w output](docs/folder.svg)
+![Dwa główne dokumenty i pięć folderów pomocniczych](docs/mapa-volt.svg)
 
-| Miejsce | Co tam znajdziesz |
+| Co chcesz zrobić | Co otworzyć |
 |---|---|
-| `capture/SUMMARY.md` | Podsumowanie tego, co program znalazł na stronie |
-| `capture/pages/` i `capture/capture.json` | Tekst każdej pobranej podstrony i szczegóły pobierania |
-| `assets/raw/` | Zdjęcia i możliwe warianty logo, jeśli program je pobrał |
-| `company_brain.json` | **Główna baza firmy.** Tutaj agent aktualizuje dane i zapisuje decyzje |
-| `output/` | Pakiet dla zespołu. Kolejna budowa może nadpisać ręczne poprawki w tym folderze |
+| Zlecić zadanie agentowi | `COMPANY_BRAIN.md` zawiera fakty, źródła, odbiorców, reguły, propozycje i pełną kopię danych |
+| Przedstawić markę zespołowi | `COMPANY_BRAIN.pdf` pokazuje firmę, ofertę, odbiorców, konkurencję, znak, kolory, typografię, styl komunikacji, zdjęcia, treści i kolejne kroki |
+| Zaprojektować stronę | `Branding/brandbook.html`, `brand_tokens.css` i `brand_tokens.json` opisują wygląd marki |
+| Wybrać zdjęcia i logo | `Assets/` zawiera pliki z bazy. Przed użyciem sprawdź ich uprawnienia w `Branding/brand_tokens.json`. Ścieżki licz od głównego katalogu pakietu |
+| Sprawdzić rynek | `Research/COMPETITORS.md` i `Research/sources.json` zawierają porównanie i źródła |
+| Przygotować kampanię | `AI/` zawiera instrukcje dla agenta, plan treści i wytyczne do materiałów wizualnych |
+| Sprawdzić zgodę na publikację | `Data/approved_claims.json` zawiera zatwierdzone i aktualne fakty na dzień budowy |
+| Sprawdzić stan pakietu | `Data/audit.json`, `Data/manifest.json` i `Data/company_brain.json` zawierają audyt, spis plików i kopię bazy |
 
-### Od czego zacząć pracę
+**Gdzie wprowadzać zmiany?** Edytuj źródłowy `company_brain.json` w katalogu roboczym klienta. Obok niego znajdziesz `capture/SUMMARY.md`, teksty w `capture/pages/` i pobrane materiały w `assets/raw/`. Po zmianach ponownie wykonaj `build`. Jeśli ktoś ręcznie zmienił pliki wynikowe, wybierz nowy folder.
 
-**Dla Ciebie** przygotowany jest `output/START.md`. Pokazuje, ile faktów można wykorzystać publicznie, co wymaga potwierdzenia i które pliki otworzyć. Jeśli chcesz zobaczyć markę, otwórz `output/brandbook.html` w przeglądarce.
-
-**Agentowi** daj dostęp do folderu `output/` w prywatnym środowisku. Na początek wypróbuj takie polecenie.
-
-> Przeczytaj AGENT_CONTEXT.md i approved_claims.json. Na podstawie CONTENT_PLAYBOOK.md zaproponuj trzy tematy postów. Wybierz jeden i napisz szkic. Podaj osobno źródła użytych faktów i zaznacz, czego brakuje. Niczego nie publikuj.
-
-Jeśli chcesz zlecić pracę komuś spoza zespołu, udostępnij tylko niezbędne materiały. Pakiet może zawierać wewnętrzne notatki, pytania i pliki bez zgody na publikację.
-
-<details>
-<summary><strong>Pełna lista plików w output/ i ich zastosowanie</strong></summary>
-
-| Zadanie | Pliki w katalogu wynikowym |
-|---|---|
-| Pierwsze kroki i stan danych | `START.md` |
-| Wprowadzenie agenta w temat | `AGENT_CONTEXT.md` i `SYSTEM_PROMPT.md` |
-| Sprawdzenie oferty, źródeł i braków | `COMPANY_BRAIN.md` i `company_brain.json` |
-| Przygotowanie reklamy lub odpowiedzi chatbota | `approved_claims.json` z informacjami dopuszczonymi do publikacji w dniu budowy |
-| Planowanie treści i analiza rynku | `CONTENT_PLAYBOOK.md` i `COMPETITORS.md` |
-| Projektowanie strony | `brand_tokens.css` i `brand_tokens.json` z kolorami i fontami |
-| Przygotowanie grafiki lub filmu | `creative_brief.md` oraz plansza `brand_guidelines.png` lub `brand_guidelines.svg` |
-| Przegląd marki w przeglądarce | `brandbook.html` |
-| Kontrola jakości i spis plików | `audit.json` i `manifest.json` |
-| Kopia bazy z chwili budowy | `company_brain.json` |
-| Kopie materiałów, jeśli baza zawiera pliki | `assets/` |
-
-Standardowy pakiet zawiera 16 plików głównych. Opcja `--svg-only` pomija PNG. Przy ponownej budowie listę bieżących plików sprawdzisz w `manifest.json`.
-
-</details>
+PDF używa fontów Space Grotesk i Manrope na licencjach [SIL OFL](company_brain_builder/fonts/). Dla innych firm pokazuje nazwy krojów z bazy, a próbki składa tymi dwoma fontami. W PDF pojawiają się tylko zatwierdzone obrazy. Bez nich generator wykorzystuje układ typograficzny. Projekty koncepcyjne VOLT są ilustracjami AI.
 
 ## Instalacja
 
@@ -103,19 +97,16 @@ Instalacja dodaje polecenie `company-brain`. Aby agent korzystał ze skilla, udo
 
 ## Demo bez pobierania strony
 
-W katalogu projektu uruchom przykład fikcyjnego studia. Po instalacji ten krok działa offline.
+Po instalacji uruchom polecenia w katalogu projektu.
 
 ```bash
-company-brain validate examples/demo.json
-company-brain score examples/demo.json
-company-brain build examples/demo.json --out output/demo
+company-brain validate examples/volt.json
+company-brain build examples/volt.json --out output/VOLT
 ```
 
-Zacznij od `output/demo/START.md`. Demo jest po angielsku. Dla baz z `meta.locale` ustawionym na `pl` przewodnik powstaje po polsku. Otwórz `output/demo/brandbook.html` w przeglądarce. Zobacz też `output/demo/AGENT_CONTEXT.md` i `output/demo/approved_claims.json`. Demo celowo zawiera braki. Wynik 37/100 i pusta lista informacji do publikacji pokazują, jak wygląda baza przed akceptacją.
+Otwórz `output/VOLT/COMPANY_BRAIN.pdf` lub przekaż agentowi `output/VOLT/COMPANY_BRAIN.md`. Dane są fikcyjne i służą do nauki. Przykład [Studio North](examples/demo.json) pozwala dodatkowo przetestować bazę bez zatwierdzonych faktów.
 
-<p align="center"><img src="docs/example-board.png" alt="Przykładowa plansza identyfikacji wizualnej fikcyjnego studia" width="65%"></p>
-
-<p align="center"><img src="docs/example-board.png" alt="Plansza marki fikcyjnego studia" width="55%"></p>
+W wersji 3.2 domyślnym wynikiem polecenia `build` jest nowy układ. Do wcześniejszych automatyzacji użyj flagi `--flat`, która zachowuje poprzedni układ z `START.md` bez PDF. Przy pierwszej migracji wybierz pusty katalog. Funkcja Pythona `build()` zachowuje poprzednie działanie, a nowy układ generuje `company_brain_builder.package.assemble()`.
 
 ## Pierwsza firma
 
@@ -159,7 +150,7 @@ company-brain build ../klienci/studio/company_brain.json --out ../klienci/studio
 python -m pip install -e . ruff
 ruff check company_brain_builder tests
 python -m unittest discover -s tests -v
-python -m company_brain_builder.cli build examples/demo.json --out output/demo
+python -m company_brain_builder.cli build examples/volt.json --out output/VOLT
 ```
 
 Projekt rozwija **AI Evolution Polska**.
