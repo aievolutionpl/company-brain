@@ -20,7 +20,7 @@ from .render import contrast, render_board
 
 SCHEMA = json.loads(files('company_brain_builder').joinpath('schema.json').read_text(encoding='utf-8'))
 CATEGORIES = ['identity', 'offer', 'audience', 'positioning', 'contact', 'operations', 'sales', 'marketing', 'seo', 'technology', 'trust', 'goals']
-OUTPUT_FILES = ['AGENT_CONTEXT.md', 'SYSTEM_PROMPT.md', 'COMPANY_BRAIN.md', 'COMPETITORS.md', 'CONTENT_PLAYBOOK.md', 'creative_brief.md',
+OUTPUT_FILES = ['START.md', 'AGENT_CONTEXT.md', 'SYSTEM_PROMPT.md', 'COMPANY_BRAIN.md', 'COMPETITORS.md', 'CONTENT_PLAYBOOK.md', 'creative_brief.md',
                 'company_brain.json', 'approved_claims.json', 'brand_tokens.json', 'brand_tokens.css', 'audit.json',
                 'brand_guidelines.svg', 'brand_guidelines.png', 'brandbook.html', 'manifest.json']
 
@@ -266,6 +266,46 @@ def claims(data, result):
             for f in data['facts'] if f['id'] in allowed]
 
 
+def start_guide(data, result, svg_only):
+    """Link to the current build only, including when a previous PNG exists."""
+    def tr(pl, en):
+        return pl if data['meta']['locale'] == 'pl' else en
+
+    board = 'brand_guidelines.svg' if svg_only else 'brand_guidelines.png'
+    counts = result['fact_counts']
+    metrics = [
+        (tr('Fakty dopuszczone do publikacji', 'Approved public claims'), len(result['allowed_claim_ids'])),
+        (tr('Do potwierdzenia', 'To confirm'), counts['TO_CONFIRM']),
+        (tr('Brak danych', 'Missing'), counts['MISSING']),
+        (tr('Fakty z otwartym konfliktem', 'Disputed facts'), len(result['unresolved_conflict_ids'])),
+        (tr('Po terminie weryfikacji', 'Expired facts'), len(result['expired_fact_ids'])),
+    ]
+    tasks = [
+        (tr('Poznaj firmę', 'Meet the company'), 'AGENT_CONTEXT.md'),
+        (tr('Sprawdź źródła i pytania', 'Review sources and questions'), 'COMPANY_BRAIN.md'),
+        (tr('Sprawdź fakty do publikacji', 'Check public claims'), 'approved_claims.json'),
+        (tr('Zaplanuj treści', 'Plan content'), 'CONTENT_PLAYBOOK.md'),
+        (tr('Porównaj konkurencję', 'Compare competitors'), 'COMPETITORS.md'),
+        (tr('Otwórz księgę marki w przeglądarce', 'Open the brand book in a browser'), 'brandbook.html'),
+        (tr('Zobacz planszę marki', 'View the brand board'), board),
+        (tr('Sprawdź prawa do plików', 'Check asset permissions'), 'brand_tokens.json'),
+        (tr('Sprawdź ostrzeżenia i kolejne kroki', 'Review warnings and next steps'), 'audit.json'),
+    ]
+    return '\n'.join([
+        '# ' + tr('Zacznij tutaj', 'Start here'), '',
+        f"{result['as_of']} · {tr('Gotowość', 'Readiness')} {result['score']['total']}/100 · {tr('Marka', 'Brand')} {result['brand_status']}", '',
+        *[f'- {label} | **{count}**' for label, count in metrics], '',
+        tr('Sprawdź aktualność faktów przed publikacją.', 'Check freshness before publication.') if result['allowed_claim_ids'] else
+        tr('Tylko szkic wewnętrzny. Brak zatwierdzonych faktów do publikacji.', 'Internal draft only. No approved public claims.'), '',
+        '## ' + tr('Co chcesz zrobić?', 'Choose a task'), '',
+        *[f'- [{label}]({path})' for label, path in tasks], '',
+        '## ' + tr('Pierwsze polecenie dla agenta', 'First prompt for the agent'), '',
+        '> ' + tr('Przeczytaj AGENT_CONTEXT.md i approved_claims.json. Zaproponuj szkic posta i wskaż brakujące dane. Niczego nie publikuj.',
+                  'Read AGENT_CONTEXT.md and approved_claims.json. Draft a post and flag missing information. Do not publish.'), '',
+        tr('To kopia robocza. Zmień dane w bazie źródłowej i ponownie uruchom build. Udostępniaj tylko potrzebne pliki.',
+           'This is an export. Edit the source data and rebuild. Share only the files needed.'), ''])
+
+
 def agent_context(data, result):
     b = data['brand']
     allowed = [f'- {c["label"]}: {c["value"] if isinstance(c["value"], str) else json.dumps(c["value"], ensure_ascii=False)} ({c["id"]}; {", ".join(c["source_ids"])})' for c in claims(data, result)]
@@ -372,7 +412,7 @@ def build(data, base, out, svg_only=False, today=None):
     dump(out / 'brand_tokens.json', tokens)
     dump(out / 'audit.json', result)
     dump(out / 'approved_claims.json', {'as_of': result['as_of'], 'brand': b['name'], 'claims': claims(data, result)})
-    for filename, content in [('COMPANY_BRAIN.md', markdown(data, result)), ('AGENT_CONTEXT.md', agent_context(data, result)),
+    for filename, content in [('START.md', start_guide(data, result, svg_only)), ('COMPANY_BRAIN.md', markdown(data, result)), ('AGENT_CONTEXT.md', agent_context(data, result)),
                               ('SYSTEM_PROMPT.md', system_prompt(data, result)), ('COMPETITORS.md', competitors_md(data)),
                               ('CONTENT_PLAYBOOK.md', playbook_md(data)), ('creative_brief.md', brief(b))]:
         (out / filename).write_text(content, encoding='utf-8')
