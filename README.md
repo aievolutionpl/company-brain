@@ -1,27 +1,78 @@
+![Company Brain • Baza wiedzy firmy dla AI](docs/company-brain.svg)
+
 # Company Brain Builder
 
-**Jedna baza wiedzy o firmie dla agentów AI.** Podajesz adres strony, a narzędzie zbiera ofertę, dane kontaktowe i materiały marki. Agent uzupełnia informacje o rynku i klientach. Właściciel wskazuje, które fakty i materiały można wykorzystać publicznie.
+**Podajesz adres strony firmy. Otrzymujesz folder, z którego agent AI może korzystać przy pisaniu postów, tworzeniu ofert i projektowaniu strony.** W środku znajdzie informacje o firmie, zasady komunikacji, materiały marki i listę faktów zatwierdzonych do publikacji.
 
-Dzięki temu osoba przygotowująca reklamę, chatbot i agent projektujący stronę mogą korzystać z tych samych ustaleń. Gdy zmienia się oferta, aktualizujesz bazę, tworzysz nowy pakiet i udostępniasz go agentom.
+Wyobraź sobie, że jutro do zespołu dołącza nowa osoba. Co jej pokażesz, żeby mogła przygotować pierwszy post? Company Brain pomaga zebrać te materiały w jednym miejscu. Każdemu kolejnemu agentowi możesz udostępnić ten sam zestaw plików.
 
-**[Wypróbuj demo](#demo-bez-pobierania-strony) · [Zobacz instrukcję agenta](SKILL.md) · [Sprawdź przykład danych](examples/demo.json)**
-
-## Przykład z praktyki
-
-Salon kominków chce zaprosić klientów na sobotnią prezentację. Na stronie widnieje godzina otwarcia 9.00, a w profilu firmy 10.00. Agent zapisuje rozbieżność, przygotowuje szkic bez godziny i prosi właściciela o potwierdzenie. Po wyjaśnieniu i zatwierdzeniu informacji do publikacji można wygenerować nowy pakiet dla zespołu.
+[Jak to działa](#jak-to-działa) · [Mapa folderu](#mapa-folderu) · [Instalacja](#instalacja) · [Demo](#demo-bez-pobierania-strony) · [Instrukcja agenta](SKILL.md)
 
 ## Jak to działa
 
-| Etap | Kto działa | Co otrzymujesz |
-|---|---|---|
-| 1. Zebranie danych | Program w terminalu | Teksty podstron, kontakty, odnośniki do profili, zdjęcia, możliwe wersje logo, kolory i fonty |
-| 2. Analiza | Agent AI z dostępem do wyszukiwarki | Źródła, porównanie konkurencji, potrzeby klientów, propozycje tematów i pytania do firmy |
-| 3. Weryfikacja | Agent i właściciel | Potwierdzone fakty, osobne zgody na publikację oraz zasady użycia materiałów |
-| 4. Budowa pakietu | Program w terminalu | Instrukcje dla agentów, księgę marki, pliki do projektowania i audyt braków |
+![Program pobiera stronę, agent sprawdza źródła, właściciel zatwierdza informacje, program tworzy pakiet](docs/proces.svg)
 
-Sam program działa bez kluczy API. Wyszukiwanie, analiza opinii i interpretacja marki wymagają agenta z odpowiednimi narzędziami. Program nie uruchamia JavaScriptu, więc może pominąć treści ładowane dynamicznie.
+1. **Podajesz adres.** Program odczytuje podstrony i pobiera dostępne materiały. Powstaje pierwsza wersja bazy.
+2. **Agent sprawdza szczegóły.** Porównuje ofertę z konkurencją, szuka pytań klientów w opiniach i wskazuje luki. Do tego potrzebuje dostępu do wyszukiwarki.
+3. **Ty decydujesz.** Potwierdzasz fakty i określasz, które informacje oraz zdjęcia można wykorzystać publicznie.
+4. **Program buduje pakiet.** Otwierasz `START.md` i wybierasz zadanie. Agent musi mieć dostęp do odpowiednich plików.
+
+### Przykład z salonu kominków
+
+Chcesz zaprosić klientów na sobotnią prezentację. Co zrobi agent, jeśli znajdzie dwie różne godziny otwarcia?
+
+![Strona podaje 9.00, profil 10.00. Agent pomija godzinę do czasu potwierdzenia i zgody na publikację.](docs/decyzja.svg)
+
+Po wyjaśnieniu rozbieżności agent zapisuje źródło decyzji, zamyka konflikt i ponownie buduje pakiet. Teraz w zaproszeniu może napisać „W sobotę otwieramy o 10.00”.
+
+## Mapa folderu
+
+W przykładzie firma ma katalog `klienci/studio/`. Polecenie `capture` tworzy materiały źródłowe i bazę. Przy `build` wybierasz katalog wynikowy. Tutaj nazywa się `output/`.
+
+![Mapa katalogu studio z materiałami źródłowymi, bazą company_brain.json oraz plikami w output](docs/folder.svg)
+
+| Miejsce | Co tam znajdziesz |
+|---|---|
+| `capture/SUMMARY.md` | Podsumowanie tego, co program znalazł na stronie |
+| `capture/pages/` i `capture/capture.json` | Tekst każdej pobranej podstrony i szczegóły pobierania |
+| `assets/raw/` | Zdjęcia i możliwe warianty logo, jeśli program je pobrał |
+| `company_brain.json` | **Główna baza firmy.** Tutaj agent aktualizuje dane i zapisuje decyzje |
+| `output/` | Pakiet dla zespołu. Kolejna budowa może nadpisać ręczne poprawki w tym folderze |
+
+### Od czego zacząć pracę
+
+**Dla Ciebie** przygotowany jest `output/START.md`. Pokazuje, ile faktów można wykorzystać publicznie, co wymaga potwierdzenia i które pliki otworzyć. Jeśli chcesz zobaczyć markę, otwórz `output/brandbook.html` w przeglądarce.
+
+**Agentowi** daj dostęp do folderu `output/` w prywatnym środowisku. Na początek wypróbuj takie polecenie.
+
+> Przeczytaj AGENT_CONTEXT.md i approved_claims.json. Na podstawie CONTENT_PLAYBOOK.md zaproponuj trzy tematy postów. Wybierz jeden i napisz szkic. Podaj osobno źródła użytych faktów i zaznacz, czego brakuje. Niczego nie publikuj.
+
+Jeśli chcesz zlecić pracę komuś spoza zespołu, udostępnij tylko niezbędne materiały. Pakiet może zawierać wewnętrzne notatki, pytania i pliki bez zgody na publikację.
+
+<details>
+<summary><strong>Pełna lista plików w output/ i ich zastosowanie</strong></summary>
+
+| Zadanie | Pliki w katalogu wynikowym |
+|---|---|
+| Pierwsze kroki i stan danych | `START.md` |
+| Wprowadzenie agenta w temat | `AGENT_CONTEXT.md` i `SYSTEM_PROMPT.md` |
+| Sprawdzenie oferty, źródeł i braków | `COMPANY_BRAIN.md` i `company_brain.json` |
+| Przygotowanie reklamy lub odpowiedzi chatbota | `approved_claims.json` z informacjami dopuszczonymi do publikacji w dniu budowy |
+| Planowanie treści i analiza rynku | `CONTENT_PLAYBOOK.md` i `COMPETITORS.md` |
+| Projektowanie strony | `brand_tokens.css` i `brand_tokens.json` z kolorami i fontami |
+| Przygotowanie grafiki lub filmu | `creative_brief.md` oraz plansza `brand_guidelines.png` lub `brand_guidelines.svg` |
+| Przegląd marki w przeglądarce | `brandbook.html` |
+| Kontrola jakości i spis plików | `audit.json` i `manifest.json` |
+| Kopia bazy z chwili budowy | `company_brain.json` |
+| Kopie materiałów, jeśli baza zawiera pliki | `assets/` |
+
+Standardowy pakiet zawiera 16 plików głównych. Opcja `--svg-only` pomija PNG. Przy ponownej budowie listę bieżących plików sprawdzisz w `manifest.json`.
+
+</details>
 
 ## Instalacja
+
+Sam program działa bez klucza API. Odczytuje HTML bez wykonywania JavaScriptu, więc może pominąć treść ładowaną dynamicznie.
 
 Potrzebujesz Git, Pythona 3.10 lub nowszego i biblioteki systemowej Cairo do renderowania grafiki. Na Ubuntu zainstalujesz ją przez `sudo apt install libcairo2`, na macOS przez `brew install cairo`. Na Windows możesz użyć Ubuntu w WSL lub przygotować Cairo dla natywnego Pythona.
 
@@ -60,9 +111,11 @@ company-brain score examples/demo.json
 company-brain build examples/demo.json --out output/demo
 ```
 
-Otwórz `output/demo/brandbook.html` w przeglądarce. Zobacz też `output/demo/AGENT_CONTEXT.md` i `output/demo/approved_claims.json`. Demo celowo zawiera braki. Wynik 37/100 i pusta lista informacji do publikacji pokazują, jak wygląda baza przed akceptacją.
+Zacznij od `output/demo/START.md`. Demo jest po angielsku. Dla baz z `meta.locale` ustawionym na `pl` przewodnik powstaje po polsku. Otwórz `output/demo/brandbook.html` w przeglądarce. Zobacz też `output/demo/AGENT_CONTEXT.md` i `output/demo/approved_claims.json`. Demo celowo zawiera braki. Wynik 37/100 i pusta lista informacji do publikacji pokazują, jak wygląda baza przed akceptacją.
 
 <p align="center"><img src="docs/example-board.png" alt="Przykładowa plansza identyfikacji wizualnej fikcyjnego studia" width="65%"></p>
+
+<p align="center"><img src="docs/example-board.png" alt="Plansza marki fikcyjnego studia" width="55%"></p>
 
 ## Pierwsza firma
 
@@ -88,19 +141,6 @@ company-brain build ../klienci/studio/company_brain.json --out ../klienci/studio
 ```
 
 `validate` sprawdza strukturę i spójność danych. `audit` wypisuje szczegóły w JSON. `score` pokazuje ocenę oraz kolejne działania. `build` tworzy pakiet. Opcja `--svg-only` pomija generowanie planszy PNG. Nazwy plików, komunikaty programu i część generowanych nagłówków pozostają po angielsku.
-
-## Który plik otworzyć
-
-| Zadanie | Pliki w katalogu wynikowym |
-|---|---|
-| Wprowadzenie agenta w temat | `AGENT_CONTEXT.md` i `SYSTEM_PROMPT.md` |
-| Sprawdzenie oferty, źródeł i braków | `COMPANY_BRAIN.md` i `company_brain.json` |
-| Przygotowanie reklamy lub odpowiedzi chatbota | `approved_claims.json` z informacjami dopuszczonymi do publikacji w dniu budowy |
-| Planowanie treści i analiza rynku | `CONTENT_PLAYBOOK.md` i `COMPETITORS.md` |
-| Projektowanie strony | `brand_tokens.css` i `brand_tokens.json` z kolorami i fontami |
-| Przygotowanie grafiki lub filmu | `creative_brief.md` oraz plansza `brand_guidelines.png` lub `brand_guidelines.svg` |
-| Przegląd marki w przeglądarce | `brandbook.html` |
-| Kontrola jakości i spis plików | `audit.json` i `manifest.json` |
 
 ## Aktualizacja i publikacja
 
