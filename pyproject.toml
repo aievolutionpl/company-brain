@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aievolution-company-brain-builder"
-version = "3.1.0"
+version = "3.2.0"
 description = "Evidence-first company context and deterministic brand guidelines for AI agents"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -15,7 +15,7 @@ classifiers = [
   "Environment :: Console",
   "Topic :: Office/Business",
 ]
-dependencies = ["jsonschema>=4.21,<5", "Pillow>=10.1,<13", "cairosvg>=2.7,<3"]
+dependencies = ["jsonschema>=4.21,<5", "Pillow>=10.1,<13", "cairosvg>=2.7,<3", "reportlab>=4.2,<5"]
 
 [project.urls]
 Homepage = "https://github.com/aievolutionpl/company-brain"
@@ -28,7 +28,7 @@ company-brain = "company_brain_builder.cli:main"
 packages = ["company_brain_builder"]
 
 [tool.setuptools.package-data]
-company_brain_builder = ["*.json"]
+company_brain_builder = ["*.json", "fonts/*.ttf", "fonts/*.txt"]
 
 [tool.ruff]
 line-length = 200

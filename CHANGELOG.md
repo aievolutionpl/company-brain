@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.2.0 (2026-12-21)
+
+- Default CLI build creates COMPANY_BRAIN.md and a 12-page PDF with five supporting folders. Use --flat for the previous layout.
+- Added a fictional Polish VOLT example, offline interactive preview and bundled OFL fonts.
+
 ## 3.1.0 — 2026-12-04
 Hardening and audit pass. No changes to the JSON data contract; v2/v3 brains stay valid.
 
