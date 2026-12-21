@@ -135,7 +135,7 @@ def stale(f, today):
 def score(data, result):
     """0-100 readiness score: how much an agent can safely do with this brain."""
     facts, brand = data['facts'], data['brand']
-    confirmed_cats = {f['category'] for f in facts if f['status'] == 'CONFIRMED' and f['id'] not in result['expired_fact_ids']}
+    confirmed_cats = set(CATEGORIES) - set(result['categories_without_confirmed_facts'])
     known_cats = {f['category'] for f in facts if f['status'] != 'MISSING'}
     parts = {
         'facts': round(25 * (len(confirmed_cats & set(CATEGORIES)) + 0.4 * len((known_cats - confirmed_cats) & set(CATEGORIES))) / len(CATEGORIES)),
@@ -153,6 +153,10 @@ def score(data, result):
     total = sum(parts.values())
     grade = 'A' if total >= 85 else 'B' if total >= 70 else 'C' if total >= 50 else 'D'
     gaps = []
+    if result['unresolved_conflict_ids']:
+        gaps.append('Resolve conflicts: ' + ', '.join(result['unresolved_conflict_ids']))
+    if result['expired_fact_ids']:
+        gaps.append('Re-verify stale facts: ' + ', '.join(result['expired_fact_ids']))
     if result['categories_without_confirmed_facts']:
         gaps.append('Confirm facts for: ' + ', '.join(result['categories_without_confirmed_facts'][:6]))
     if parts['logo'] < 10:
@@ -166,11 +170,7 @@ def score(data, result):
     if not data.get('content', {}).get('pillars'):
         gaps.append('Propose 3-5 content pillars with example hooks')
     if not result['allowed_claim_ids']:
-        gaps.append('Mark verified facts as approved_claim so agents can use them publicly')
-    if result['unresolved_conflict_ids']:
-        gaps.append('Resolve conflicts: ' + ', '.join(result['unresolved_conflict_ids']))
-    if result['expired_fact_ids']:
-        gaps.append('Re-verify stale facts: ' + ', '.join(result['expired_fact_ids']))
+        gaps.append('Ask the owner which verified facts may be used publicly')
     return {'total': total, 'grade': grade, 'parts': parts, 'next_actions': gaps}
 
 
@@ -179,8 +179,10 @@ def audit(data, today=None):
     brand, facts = data['brand'], data['facts']
     unresolved = {c['fact_id'] for c in data['conflicts'] if not c['resolved']}
     expired = [f['id'] for f in facts if stale(f, today)]
-    allowed = [f['id'] for f in facts if f.get('approved_claim') and f['status'] == 'CONFIRMED' and f['id'] not in unresolved and f['id'] not in expired]
-    seen = {f['category'] for f in facts if f['status'] == 'CONFIRMED'}
+    blocked = unresolved | set(expired)
+    current = [f for f in facts if f['status'] == 'CONFIRMED' and f['id'] not in blocked]
+    allowed = [f['id'] for f in current if f.get('approved_claim')]
+    seen = {f['category'] for f in current}
     palette = {c['role']: c['hex'] for c in brand['palette']}
     warnings = []
     for a, b in [('text', 'background'), ('text', 'surface')]:
