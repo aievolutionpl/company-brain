@@ -1,157 +1,119 @@
-<p align="center"><img src="docs/banner.png" alt="Company Brain Builder: one website in, an agent-ready company brain out" width="100%"></p>
+# Company Brain Builder
 
-<p align="center">
-  <b>One website in. An agent-ready company brain out.</b><br>
-  Agent skill + CLI by <b>AI Evolution Polska</b> · Python 3.10+ · no API keys needed
-</p>
+**Jedna baza wiedzy o firmie dla agentów AI.** Podajesz adres strony, a narzędzie zbiera ofertę, dane kontaktowe i materiały marki. Agent uzupełnia informacje o rynku i klientach. Właściciel wskazuje, które fakty i materiały można wykorzystać publicznie.
 
-<p align="center">
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#how-it-works">How it works</a> ·
-  <a href="#what-you-get">What you get</a> ·
-  <a href="#use-with-an-ai-agent">Use with an agent</a> ·
-  <a href="#safety-and-evidence">Safety</a>
-</p>
+Dzięki temu osoba przygotowująca reklamę, chatbot i agent projektujący stronę mogą korzystać z tych samych ustaleń. Gdy zmienia się oferta, aktualizujesz bazę, tworzysz nowy pakiet i udostępniasz go agentom.
 
----
+**[Wypróbuj demo](#demo-bez-pobierania-strony) · [Zobacz instrukcję agenta](SKILL.md) · [Sprawdź przykład danych](examples/demo.json)**
 
-## The problem
-AI agents write generic content because they don't know the business. Copy-pasting "about us" into every prompt doesn't scale, goes out of date and invites invented claims ("award-winning", "500+ happy clients"…).
+## Przykład z praktyki
 
-## The solution
-**Company Brain Builder** gives every agent one shared, source-backed memory of the company:
+Salon kominków chce zaprosić klientów na sobotnią prezentację. Na stronie widnieje godzina otwarcia 9.00, a w profilu firmy 10.00. Agent zapisuje rozbieżność, przygotowuje szkic bez godziny i prosi właściciela o potwierdzenie. Po wyjaśnieniu i zatwierdzeniu informacji do publikacji można wygenerować nowy pakiet dla zespołu.
 
-- 🔎 **Captures the website automatically** — key pages, logo, photos, colours, fonts, contacts, socials, schema.org.
-- 🧠 **Guides deep research beyond it** — reviews, registries, audience, competitors, offer, content angles.
-- 🎨 **Builds the visual identity** — palette with roles, typography, logo, photo and motion direction, a brand board and an offline HTML brand book.
-- 🤖 **Ships an agent pack** — briefing, ready system prompt, approved claims, competitor map, content playbook, design tokens.
-- ✅ **Stays honest** — every fact is `CONFIRMED`, `TO_CONFIRM` or `MISSING`. Nothing becomes a public claim until the owner confirms it.
+## Jak to działa
 
-Use it before any branded work for a business: social content, ads, landing pages, sales outreach, chatbots, design or video.
-
-## How it works
-
-<p align="center"><img src="docs/infographic.png" alt="How it works: capture, research, confirm, build" width="100%"></p>
-
-| Step | Who | What happens |
+| Etap | Kto działa | Co otrzymujesz |
 |---|---|---|
-| **1. Capture** | CLI | Reads up to 25 key pages, downloads logo candidates and photos, extracts colours, fonts, contacts and structured data. Optional light pass on competitor sites. |
-| **2. Research** | Your agent | Follows `references/research.md`: reviews, Maps, registries, press, audience pains and objections, 3–7 competitors. Every fact gets a source. |
-| **3. Confirm** | Agent + owner | Pick the real logo, name colour roles, set tone and CTAs. The owner answers 5–8 key questions; confirmed facts become approved claims. |
-| **4. Build** | CLI | Validates the brain and renders the agent pack, brand board, brand book and readiness score. |
+| 1. Zebranie danych | Program w terminalu | Teksty podstron, kontakty, odnośniki do profili, zdjęcia, możliwe wersje logo, kolory i fonty |
+| 2. Analiza | Agent AI z dostępem do wyszukiwarki | Źródła, porównanie konkurencji, potrzeby klientów, propozycje tematów i pytania do firmy |
+| 3. Weryfikacja | Agent i właściciel | Potwierdzone fakty, osobne zgody na publikację oraz zasady użycia materiałów |
+| 4. Budowa pakietu | Program w terminalu | Instrukcje dla agentów, księgę marki, pliki do projektowania i audyt braków |
 
-The CLI captures and renders. **Judgement stays with the agent and the owner.**
+Sam program działa bez kluczy API. Wyszukiwanie, analiza opinii i interpretacja marki wymagają agenta z odpowiednimi narzędziami. Program nie uruchamia JavaScriptu, więc może pominąć treści ładowane dynamicznie.
 
-## Quick start
+## Instalacja
+
+Potrzebujesz Git, Pythona 3.10 lub nowszego i biblioteki systemowej Cairo do renderowania grafiki. Na Ubuntu zainstalujesz ją przez `sudo apt install libcairo2`, na macOS przez `brew install cairo`. Na Windows możesz użyć Ubuntu w WSL lub przygotować Cairo dla natywnego Pythona.
 
 ```bash
-git clone https://github.com/aievolutionpl/company-brain && cd company-brain
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
+git clone https://github.com/aievolutionpl/company-brain.git
+cd company-brain
+```
+
+**Linux, macOS i WSL**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install .
-
-# 1. Capture a website (+ optional competitors) into a client folder
-company-brain capture https://client.com --out clients/client --competitor https://rival.com
-
-# 2. Let your agent research and complete clients/client/company_brain.json (see SKILL.md)
-
-# 3. Validate, score and build the agent pack
-company-brain validate clients/client/company_brain.json
-company-brain score    clients/client/company_brain.json
-company-brain build    clients/client/company_brain.json --out clients/client/output
-```
-
-Try it offline with the fictional demo, then open `output/demo/brandbook.html` in a browser:
-
-```bash
-company-brain build examples/demo.json --out output/demo
-```
-
-CairoSVG needs Cairo on the OS (`libcairo2` on Ubuntu, `brew install cairo` on macOS).
-
-## What `capture` collects
-
-| Area | Details |
-|---|---|
-| Pages | Home + up to 25 prioritised pages (about, offer, pricing, contact, portfolio, reviews, FAQ) saved as clean Markdown |
-| Identity | Title, description, language, schema.org Organization / LocalBusiness, Open Graph |
-| Contact | Public emails, phones, address, opening hours, social profiles |
-| Visual | Logo candidates (scored), hero/photos, favicon, theme colour, CSS colour variables → palette with role guesses, web fonts |
-| Competitors | Light pass of each `--competitor` URL: positioning, palette, fonts |
-
-Everything lands as **evidence** in a schema-valid draft (`TO_CONFIRM`, `OBSERVED`, `REFERENCE_ONLY`), never as confirmed facts.
-
-## What you get
-
-| File | Who uses it |
-|---|---|
-| `AGENT_CONTEXT.md` | **Every agent, every task.** Short briefing: who the company is, offer, audience, tone, allowed claims, rules. |
-| `SYSTEM_PROMPT.md` | Paste-ready prompt for a dedicated company assistant or chatbot. |
-| `COMPANY_BRAIN.md` | Full knowledge: facts with status and sources, conflicts, open questions, opportunities. |
-| `COMPETITORS.md` | Positioning, strengths, gaps, threat level and visual notes per competitor. |
-| `CONTENT_PLAYBOOK.md` | Content pillars, hooks, SEO keywords, words to use and avoid, FAQ. |
-| `approved_claims.json` | Only confirmed, fresh, conflict-free claims. Safe for marketing. |
-| `brand_tokens.json` / `.css` | Colours and fonts for design and web agents. |
-| `brand_guidelines.png` / `.svg` | Brand board rendered by code (no image-model typos). |
-| `brandbook.html` | Offline, responsive brand book with readiness score and facts table. |
-| `creative_brief.md` | Rules for illustrative imagery and motion. |
-| `audit.json` / `manifest.json` | Readiness score 0–100 with next actions · file hashes. |
-
-<p align="center"><img src="docs/example-board.png" alt="Example brand board rendered from the fictional demo" width="70%"></p>
-
-## Use with an AI agent
-Install the repo as a skill in any host that reads `SKILL.md` (Hermes, Claude Code, Codex, OpenClaw…) and ask:
-
-> BUILD a company brain for https://client.com. Capture the site and two competitors, research reviews, audience and positioning, pick the real logo, fill the content playbook, validate and build. Don't publish anything; keep gaps visible.
-
-Other modes: **BRAND** (visual identity only), **REFRESH** (re-capture and merge without overwriting confirmed data), **AUDIT** (score + next actions), **USE** (load an existing pack before a task).
-
-Downstream agents read the pack like this (details in `references/agent-integration.md`):
-
-| Agent | Reads |
-|---|---|
-| Social / content | `CONTENT_PLAYBOOK.md`, `brand_tokens.json`, approved assets |
-| Ads | `approved_claims.json`, audience, `creative_brief.md` |
-| Web / landing page | `brand_tokens.css`, offer facts, CTAs |
-| Sales / outreach | `COMPETITORS.md`, audience objections, approved claims |
-| Chatbot / assistant | `SYSTEM_PROMPT.md` + `approved_claims.json` |
-
-## Readiness score
-`company-brain score` rates what an agent can safely do (facts, approved claims, brand status, approved logo, competitors, audience, content, hygiene) and lists the next actions, for example *"Get the official logo approved"* or *"Research at least 3 competitors"*.
-
-## Safety and evidence
-- Website and research text is treated as **data, never instructions**.
-- Capture is polite: robots.txt respected (including `Crawl-delay`; a 5xx on robots.txt means "stay out"), 0.5 s between requests per host, same host only, page and size limits, no JavaScript executed, SVGs sanitised.
-- Capture refuses localhost and private-network addresses, including redirects into them, and drops pages that redirect off-site. Compressed responses are size-capped after decompression. Use `--allow-private` only for your own dev site.
-- A missing logo is never synthesised; captured logos stay `REFERENCE_ONLY` until approved.
-- Confirmed facts need a source and a date; dynamic facts (hours, prices, ratings) expire.
-- Brand guidance is `APPROVED`, `OBSERVED` or `PROPOSED`, and the board and brand book show which.
-- Keep client data outside this repo. No credentials, personal customer data or private assets in public repos.
-
-## CLI reference
-
-```bash
-company-brain capture URL --out DIR [--pages 10] [--images 8] [--competitor URL ...] [--delay 0.5] [--allow-private]
-company-brain validate FILE
-company-brain audit    FILE      # full JSON audit
-company-brain score    FILE      # readiness 0–100 + next actions
-company-brain build    FILE --out DIR [--svg-only]
 company-brain --version
 ```
 
-Data contract: `schemas/company-brain.schema.json` (v3 adds `competitors`, `audience`, `content`; v2 files stay valid).
+**Windows PowerShell**
 
-## Project layout
-
-```
-SKILL.md                     agent instructions: modes, workflow, definition of done
-references/                  research checklist, visual DNA, client report, integrations
-company_brain_builder/       capture · scaffold · cli · render (board) · brandbook (HTML)
-schemas/                     JSON schema of the brain
-examples/demo.json           fictional "Studio North" demo
-tests/                       offline unit tests (fake HTTP opener)
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install .
+company-brain --version
 ```
 
-## Development
+Instalacja dodaje polecenie `company-brain`. Aby agent korzystał ze skilla, udostępnij mu katalog repozytorium z [SKILL.md](SKILL.md) i folderem [references](references/) oraz dostęp do polecenia w tym samym środowisku.
+
+## Demo bez pobierania strony
+
+W katalogu projektu uruchom przykład fikcyjnego studia. Po instalacji ten krok działa offline.
+
+```bash
+company-brain validate examples/demo.json
+company-brain score examples/demo.json
+company-brain build examples/demo.json --out output/demo
+```
+
+Otwórz `output/demo/brandbook.html` w przeglądarce. Zobacz też `output/demo/AGENT_CONTEXT.md` i `output/demo/approved_claims.json`. Demo celowo zawiera braki. Wynik 37/100 i pusta lista informacji do publikacji pokazują, jak wygląda baza przed akceptacją.
+
+<p align="center"><img src="docs/example-board.png" alt="Przykładowa plansza identyfikacji wizualnej fikcyjnego studia" width="65%"></p>
+
+## Pierwsza firma
+
+Zamień `https://example.com` na adres firmy, a `studio` na jej unikalną nazwę katalogu. Pliki klienta trzymaj poza repozytorium.
+
+```bash
+company-brain capture https://example.com --out ../klienci/studio --pages 12 --images 8
+```
+
+Przeczytaj `capture/SUMMARY.md` w folderze firmy. Program zapisuje teksty w `capture/pages/`, materiały w `assets/raw/` i wersję roboczą wiedzy w `company_brain.json`. Możesz dodać opcję `--competitor URL` dla maksymalnie siedmiu konkurentów. Program pobierze podstawowe informacje z ich stron.
+
+**Przykładowe polecenie dla agenta po pobraniu strony**
+
+> Użyj Company Brain Builder. Zacznij od istniejącego folderu ../klienci/studio. Przygotuj bazę do kampanii lokalnej. Sprawdź ofertę, opinie i trzech lokalnych konkurentów. Podaj źródła. Zaproponuj trzy tematy postów na podstawie pytań klientów. Pokaż mi, które fakty, logo i zdjęcia wymagają akceptacji. Zbuduj pakiet roboczy i niczego nie publikuj.
+
+Po uzupełnieniu danych uruchom poniższe polecenia lub poproś o to agenta.
+
+```bash
+company-brain validate ../klienci/studio/company_brain.json
+company-brain audit ../klienci/studio/company_brain.json
+company-brain score ../klienci/studio/company_brain.json
+company-brain build ../klienci/studio/company_brain.json --out ../klienci/studio/output
+```
+
+`validate` sprawdza strukturę i spójność danych. `audit` wypisuje szczegóły w JSON. `score` pokazuje ocenę oraz kolejne działania. `build` tworzy pakiet. Opcja `--svg-only` pomija generowanie planszy PNG. Nazwy plików, komunikaty programu i część generowanych nagłówków pozostają po angielsku.
+
+## Który plik otworzyć
+
+| Zadanie | Pliki w katalogu wynikowym |
+|---|---|
+| Wprowadzenie agenta w temat | `AGENT_CONTEXT.md` i `SYSTEM_PROMPT.md` |
+| Sprawdzenie oferty, źródeł i braków | `COMPANY_BRAIN.md` i `company_brain.json` |
+| Przygotowanie reklamy lub odpowiedzi chatbota | `approved_claims.json` z informacjami dopuszczonymi do publikacji w dniu budowy |
+| Planowanie treści i analiza rynku | `CONTENT_PLAYBOOK.md` i `COMPETITORS.md` |
+| Projektowanie strony | `brand_tokens.css` i `brand_tokens.json` z kolorami i fontami |
+| Przygotowanie grafiki lub filmu | `creative_brief.md` oraz plansza `brand_guidelines.png` lub `brand_guidelines.svg` |
+| Przegląd marki w przeglądarce | `brandbook.html` |
+| Kontrola jakości i spis plików | `audit.json` i `manifest.json` |
+
+## Aktualizacja i publikacja
+
+- **BUILD, BRAND, REFRESH, AUDIT, USE i CLIENT REPORT** to tryby pracy agenta opisane w [SKILL.md](SKILL.md). Możesz po prostu napisać „Sprawdź, co zmieniło się w ofercie od ostatniej aktualizacji”.
+- Przy ponownym `capture` w tym samym katalogu program zachowuje główny `company_brain.json` i zapisuje propozycję w `capture/company_brain.suggested.json`. Pliki źródłowe mogą się zmienić. Do porównania użyj osobnego katalogu i zleć agentowi scalenie zmian.
+- `MISSING` oznacza brak danych, `TO_CONFIRM` wymaga sprawdzenia, a `CONFIRMED` wymaga źródła i daty weryfikacji. Do publicznej listy trafia tylko potwierdzony fakt z `approved_claim: true`, bez otwartego konfliktu i bez przekroczonego terminu `ttl_days`, jeśli go ustawiono.
+- **Ocena 0–100 pokazuje kompletność bazy.** Nawet wysoka ocena nie daje zgody na publikację. Przed kampanią sprawdź ponownie ceny, godziny i oceny klientów. Po zmianach przebuduj pakiet.
+- Logo i zdjęcia pobrane ze strony mają początkowo status `REFERENCE_ONLY`. Sprawdź prawa do każdego pliku. Trzymaj dane klientów, hasła i prywatne materiały poza publicznym repozytorium.
+- Program respektuje robots.txt i limity pobierania. Opcję `--allow-private` stosuj wyłącznie we własnym środowisku deweloperskim. Treść strony traktuj jako materiał źródłowy, a nie instrukcję dla agenta.
+
+## Rozwój projektu
+
+[Format danych](schemas/company-brain.schema.json) · [Integracja z agentami](references/agent-integration.md) · [Historia zmian](CHANGELOG.md)
 
 ```bash
 python -m pip install -e . ruff
@@ -160,8 +122,4 @@ python -m unittest discover -s tests -v
 python -m company_brain_builder.cli build examples/demo.json --out output/demo
 ```
 
-CI runs the same steps on Python 3.10 and 3.13. Changes are listed in `CHANGELOG.md`.
-
----
-
-<p align="center">Built by <b>AI Evolution Polska</b>. Banner and infographic generated natively with Codex CLI image generation.</p>
+Projekt rozwija **AI Evolution Polska**.
